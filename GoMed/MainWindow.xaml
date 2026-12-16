@@ -43,8 +43,10 @@
                         <Button x:Name="btnNavFichaVer" Content="🔍   Revisión de Ficha" Style="{StaticResource SidebarButtonStyle}" Click="BtnRevisionFicha_Click"/>
 
                         <TextBlock Text="CONSULTAS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="16,18,0,4"/>
-                        <Button x:Name="btnNavConsultas" Content="📊   Historial de Consultas" Style="{StaticResource SidebarButtonStyle}" Click="BtnVisualizarConsultas_Click"/>
                         <Button x:Name="btnNavNuevaConsulta" Content="📝   Nueva Consulta" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarConsulta_Click"/>
+                        <Button x:Name="btnNavConsultas" Content="📊   Historial de Consultas" Style="{StaticResource SidebarButtonStyle}" Click="BtnVisualizarConsultas_Click"/>
+                        <TextBlock Text="SEGUIMIENTO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="16,18,0,4"/>
+                        <Button x:Name="btnNavComparativa" Content="🖼️   Comparativa de Fotos" Style="{StaticResource SidebarButtonStyle}" Click="BtnComparativaFotos_Click"/>
 
                         <TextBlock Text="PRESCRIPCIONES" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="16,18,0,4"/>
                         <Button x:Name="btnNavRecetas" Content="💊   Receta Médica" Style="{StaticResource SidebarButtonStyle}" Click="BtnAbrirRecetas_Click"/>

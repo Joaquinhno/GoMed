@@ -259,6 +259,11 @@ namespace GoMed
             NavegarA(new GenerarRecetaWindow(), "Prescripciones — Generar Receta Médica", btnNavRecetas, false);
         }
 
+        private void BtnComparativaFotos_Click(object sender, RoutedEventArgs e)
+        {
+            NavegarA(new ComparativaFotosWindow(), "Consultas — Comparativa de Avance Fotográfico", btnNavComparativa, false);
+        }
+
         #endregion
 
         #region RESPALDO Y RESTAURACIÓN DE BASE DE DATOS

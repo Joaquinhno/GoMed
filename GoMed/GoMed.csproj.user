@@ -10,6 +10,9 @@
     <Compile Update="CargarPacienteWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="ComparativaFotosWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="DetalleConsultaWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
