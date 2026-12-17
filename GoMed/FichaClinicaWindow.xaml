@@ -7,89 +7,189 @@
              mc:Ignorable="d"
              Background="{DynamicResource AppBackgroundBrush}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="40,30" MaxWidth="1100">
+    <UserControl.Resources>
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
 
-            <StackPanel Margin="0,0,0,25">
-                <TextBlock Text="Ficha Clínica del Paciente" Style="{StaticResource ViewTitleStyle}"/>
-                <TextBlock Text="Seleccione un paciente para registrar o actualizar sus antecedentes médicos" Style="{StaticResource ViewSubtitleStyle}"/>
-            </StackPanel>
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBlueBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
 
-            <Border Style="{StaticResource GoMedCardStyle}">
-                <StackPanel>
-                    <Label Content="Buscar Paciente (por Nombre o DNI)"/>
+        <Style x:Key="MultilineInputBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12,10"/>
+        </Style>
+
+        <Style x:Key="MultilineTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- TARJETA PRINCIPAL EXPANDIDA SIN SCROLL -->
+    <Border Style="{StaticResource GoMedCardStyle}"
+            Margin="24,16,24,20"
+            MaxWidth="1360"
+            Padding="32,24">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- Sección 1: Selección de paciente -->
+                <RowDefinition Height="*"/>
+                <!-- Sección 2: Cuadrícula 2x2 elástica -->
+                <RowDefinition Height="Auto"/>
+                <!-- Pie y acciones -->
+            </Grid.RowDefinitions>
+
+            <!-- SECCIÓN 1: PACIENTE -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                <Border BorderBrush="{DynamicResource BorderCardBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="0,0,0,7"
+                        Margin="0,0,0,14">
+                    <TextBlock Text="SELECCIÓN DE PACIENTE" Style="{StaticResource SectionHeaderStyle}"/>
+                </Border>
+
+                <TextBlock Style="{StaticResource LabelStyle}">
+                    <Run Text="Buscar Paciente (por Nombre o DNI)"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
+                </TextBlock>
+
+                <Border Style="{StaticResource InputBorderStyle}" Height="42" Padding="6,0">
                     <ComboBox x:Name="cmbPaciente"
                               IsEditable="True"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              FontSize="14"
+                              VerticalContentAlignment="Center"
                               SelectionChanged="CmbPaciente_SelectionChanged"/>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
-            <Border Style="{StaticResource GoMedCardStyle}">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="25"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+            <!-- SECCIÓN 2: ANTECEDENTES Y EXAMEN (ALTURA ADAPTATIVA) -->
+            <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        BorderBrush="{DynamicResource BorderCardBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="0,0,0,7"
+                        Margin="0,0,0,14">
+                    <TextBlock Text="ANTECEDENTES Y EVALUACIÓN CLÍNICA" Style="{StaticResource SectionHeaderStyle}"/>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="28"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="115"/>
+                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="*" MinHeight="115"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Cuadrante 1: Antecedentes Personales -->
+                    <Grid Grid.Row="0" Grid.Column="0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="20"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-
-                        <StackPanel Grid.Row="0" Grid.Column="0">
-                            <Label Content="👤 Antecedentes Personales"/>
-                            <TextBox x:Name="txtAntecedentesPersonales"
-                                     Height="185"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     VerticalScrollBarVisibility="Auto"
-                                     VerticalContentAlignment="Top"
-                                     Padding="10"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="0" Grid.Column="2">
-                            <Label Content="👨‍👩‍👧 Antecedentes Familiares"/>
-                            <TextBox x:Name="txtAntecedentesFamiliares"
-                                     Height="185"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     VerticalScrollBarVisibility="Auto"
-                                     VerticalContentAlignment="Top"
-                                     Padding="10"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="2" Grid.Column="0">
-                            <Label Content="💪 Examen Físico"/>
-                            <TextBox x:Name="txtExamenFisico"
-                                     Height="185"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     VerticalScrollBarVisibility="Auto"
-                                     VerticalContentAlignment="Top"
-                                     Padding="10"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="2" Grid.Column="2">
-                            <Label Content="📄 Notas Adicionales"/>
-                            <TextBox x:Name="txtNotas"
-                                     Height="185"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     VerticalScrollBarVisibility="Auto"
-                                     VerticalContentAlignment="Top"
-                                     Padding="10"/>
-                        </StackPanel>
+                        <TextBlock Grid.Row="0" Text="Antecedentes Personales" Style="{StaticResource LabelStyle}"/>
+                        <Border Grid.Row="1" Style="{StaticResource MultilineInputBorderStyle}">
+                            <TextBox x:Name="txtAntecedentesPersonales" Style="{StaticResource MultilineTextBoxStyle}"/>
+                        </Border>
                     </Grid>
 
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,25,0,0">
-                        <Button x:Name="btnCancelar" Content="Deshacer Cambios" Style="{StaticResource CancelButtonStyle}" Click="BtnCancelar_Click"/>
-                        <Button x:Name="btnGuardar" Content="💾 Guardar Ficha" Style="{StaticResource SaveButtonStyle}" Margin="12,0,0,0" Click="BtnGuardar_Click"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+                    <!-- Cuadrante 2: Antecedentes Familiares -->
+                    <Grid Grid.Row="0" Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Antecedentes Familiares" Style="{StaticResource LabelStyle}"/>
+                        <Border Grid.Row="1" Style="{StaticResource MultilineInputBorderStyle}">
+                            <TextBox x:Name="txtAntecedentesFamiliares" Style="{StaticResource MultilineTextBoxStyle}"/>
+                        </Border>
+                    </Grid>
 
-        </StackPanel>
-    </ScrollViewer>
+                    <!-- Cuadrante 3: Examen Físico -->
+                    <Grid Grid.Row="2" Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Examen Físico" Style="{StaticResource LabelStyle}"/>
+                        <Border Grid.Row="1" Style="{StaticResource MultilineInputBorderStyle}">
+                            <TextBox x:Name="txtExamenFisico" Style="{StaticResource MultilineTextBoxStyle}"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Cuadrante 4: Notas Adicionales -->
+                    <Grid Grid.Row="2" Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Notas Adicionales" Style="{StaticResource LabelStyle}"/>
+                        <Border Grid.Row="1" Style="{StaticResource MultilineInputBorderStyle}">
+                            <TextBox x:Name="txtNotas" Style="{StaticResource MultilineTextBoxStyle}"/>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- PIE Y ACCIONES -->
+            <Grid Grid.Row="2" Margin="0,20,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Separator Grid.Row="0" Background="{DynamicResource BorderCardBrush}" Margin="0,0,0,16"/>
+
+                <Grid Grid.Row="1">
+                    <TextBlock Text="Seleccione un paciente para consultar o actualizar su historia base"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource PlaceholderTextBrush}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="btnCancelar"
+                                Content="Deshacer Cambios"
+                                Style="{StaticResource CancelButtonStyle}"
+                                Click="BtnCancelar_Click"/>
+
+                        <Button x:Name="btnGuardar"
+                                Content="Guardar Ficha"
+                                Style="{StaticResource SaveButtonStyle}"
+                                Margin="12,0,0,0"
+                                Click="BtnGuardar_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
 </UserControl>

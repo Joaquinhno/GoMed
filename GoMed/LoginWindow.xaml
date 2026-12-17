@@ -5,59 +5,157 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GoMed"
         mc:Ignorable="d"
-        Title="GoMed - Iniciar Sesión" 
-        Height="500" Width="400"
+        Title="GoMed - Iniciar Sesión"
+        Icon="pack://application:,,,/Assets/logo.ico"
+        Width="420"
+        SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
-        Background="#F8F9FA"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Foreground="{DynamicResource TextDarkBrush}"
         ResizeMode="NoResize">
 
-    <Border Padding="30" BorderBrush="#E0E0E0" BorderThickness="1" Background="White" Margin="20" CornerRadius="8">
-        <StackPanel VerticalAlignment="Center">
+    <Window.Resources>
+        <Style x:Key="LoginIconPathStyle" TargetType="Path">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="StrokeThickness" Value="1.9"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+    </Window.Resources>
 
-            <TextBlock Text="⚕ GoMed" 
-                       Foreground="#007BFF" 
-                       FontSize="32" 
-                       FontWeight="Bold" 
-                       HorizontalAlignment="Center" 
-                       Margin="0,0,0,10"/>
+    <Border Margin="16"
+            Padding="30,24,30,28"
+            BorderBrush="{DynamicResource BorderCardBrush}"
+            BorderThickness="1"
+            Background="{DynamicResource SurfaceBrush}"
+            CornerRadius="12"
+            MouseLeftButtonDown="Ventana_MouseLeftButtonDown">
 
-            <TextBlock Text="Bienvenido de nuevo" 
-                       FontSize="18" 
-                       Foreground="#495057" 
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.35" Color="Black"/>
+        </Border.Effect>
+
+        <Grid>
+            <!-- Botones superiores: Tema y Cerrar -->
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top">
+
+                <Border Width="32" Height="30"
+                        Background="{DynamicResource SidebarBackgroundHoverBrush}"
+                        BorderBrush="{DynamicResource BorderCardBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="0,0,6,0"
+                        Cursor="Hand"
+                        MouseLeftButtonDown="BtnTema_MouseDown"
+                        ToolTip="Alternar Modo Claro / Oscuro">
+                    <Viewbox Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <!-- Ícono Luna (visible en modo claro) -->
+                            <Path x:Name="iconLuna"
+                                  Style="{StaticResource LoginIconPathStyle}"
+                                  Stroke="{DynamicResource TextDarkBrush}"
+                                  Data="M21,12.79 A9,9 0 1,1 11.21,3 A7,7 0 0,0 21,12.79 Z"/>
+                            <!-- Ícono Sol (visible en modo oscuro) -->
+                            <Path x:Name="iconSol"
+                                  Style="{StaticResource LoginIconPathStyle}"
+                                  Stroke="{DynamicResource TextDarkBrush}"
+                                  Visibility="Collapsed"
+                                  Data="M12,7.5 A4.5,4.5 0 1,0 12,16.5 A4.5,4.5 0 1,0 12,7.5 Z M12,2 V4.5 M12,19.5 V22 M2,12 H4.5 M19.5,12 H22 M4.93,4.93 L6.7,6.7 M17.3,17.3 L19.07,19.07 M4.93,19.07 L6.7,17.3 M17.3,6.7 L19.07,4.93"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+
+                <Border Width="32" Height="30"
+                        Background="{DynamicResource SidebarBackgroundHoverBrush}"
+                        BorderBrush="{DynamicResource BorderCardBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Cursor="Hand"
+                        MouseLeftButtonDown="BtnCerrar_MouseDown"
+                        ToolTip="Cerrar">
+                    <Viewbox Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Style="{StaticResource LoginIconPathStyle}"
+                                  Stroke="{DynamicResource TextSecondaryBrush}"
+                                  Data="M6,6 L18,18 M18,6 L6,18"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Margin="0,24,0,0">
+
+                <!-- Logotipo propio -->
+                <Image Source="pack://application:,,,/Assets/logo.ico"
+                       Height="72"
+                       MaxWidth="220"
                        HorizontalAlignment="Center"
-                       Margin="0,0,0,25"/>
+                       Stretch="Uniform"
+                       Margin="0,0,0,10"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
 
-            <Label Content="Email:"/>
-            <TextBox x:Name="txtEmail" Padding="10,8" BorderBrush="#CED4DA" BorderThickness="1"/>
+                <TextBlock Text="Bienvenido de nuevo" 
+                           FontSize="17" 
+                           Foreground="{DynamicResource TextSecondaryBrush}" 
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,22"/>
 
-            <CheckBox x:Name="chkRecordarEmail" 
-              Content="Recordar mi email" 
-              Margin="0,15,0,0" 
-              Foreground="#495057"
-              Cursor="Hand"/>
+                <Label Content="Email:"
+                       Padding="0,0,0,5"
+                       Foreground="{DynamicResource TextDarkBrush}"
+                       FontWeight="SemiBold"/>
+                <TextBox x:Name="txtEmail"
+                         Padding="10,8"
+                         Background="{DynamicResource InputBackgroundBrush}"
+                         Foreground="{DynamicResource TextDarkBrush}"
+                         CaretBrush="{DynamicResource TextDarkBrush}"
+                         BorderBrush="{DynamicResource BorderLightBrush}"
+                         BorderThickness="1"/>
 
-            <Label Content="Contraseña:" Margin="0,15,0,0"/>
-            <PasswordBox x:Name="txtPassword" Padding="10,8" BorderBrush="#CED4DA" BorderThickness="1"/>
+                <CheckBox x:Name="chkRecordarEmail" 
+                          Content="Recordar mi email" 
+                          Margin="0,10,0,0" 
+                          Foreground="{DynamicResource TextSecondaryBrush}"
+                          Cursor="Hand"/>
 
-            <Button x:Name="btnLogin" 
-                    Content="Iniciar Sesión" 
-                    Style="{StaticResource SaveButtonStyle}" 
-                    Margin="0,30,0,0" 
-                    Padding="12"
-                    FontSize="16"
-                    Click="BtnLogin_Click"
-                    IsDefault="True"/>
+                <Label Content="Contraseña:"
+                       Padding="0,0,0,5"
+                       Margin="0,16,0,0"
+                       Foreground="{DynamicResource TextDarkBrush}"
+                       FontWeight="SemiBold"/>
+                <PasswordBox x:Name="txtPassword"
+                             Padding="10,8"
+                             Background="{DynamicResource InputBackgroundBrush}"
+                             Foreground="{DynamicResource TextDarkBrush}"
+                             CaretBrush="{DynamicResource TextDarkBrush}"
+                             BorderBrush="{DynamicResource BorderLightBrush}"
+                             BorderThickness="1"/>
 
-            <Button x:Name="btnMostrarRegistro" 
-                    Content="¿No tienes cuenta? Regístrate" 
-                    Style="{StaticResource CancelButtonStyle}" 
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Foreground="#007BFF"
-                    Margin="0,15,0,0" 
-                    Cursor="Hand"
-                    Click="BtnMostrarRegistro_Click"/>
+                <Button x:Name="btnLogin" 
+                        Content="Iniciar Sesión" 
+                        Style="{StaticResource SaveButtonStyle}" 
+                        Margin="0,24,0,0" 
+                        Padding="12"
+                        FontSize="15"
+                        Click="BtnLogin_Click"
+                        IsDefault="True"/>
 
-        </StackPanel>
+                <Button x:Name="btnMostrarRegistro" 
+                        Content="¿No tienes cuenta? Regístrate" 
+                        Style="{StaticResource CancelButtonStyle}" 
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource PrimaryBlueBrush}"
+                        Margin="0,12,0,0" 
+                        Cursor="Hand"
+                        Click="BtnMostrarRegistro_Click"/>
+
+            </StackPanel>
+        </Grid>
     </Border>
 </Window>

@@ -1,45 +1,50 @@
 ﻿<UserControl x:Class="GoMed.CargarPacienteWindow"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:GoMed.Controls"
              Background="{DynamicResource AppBackgroundBrush}">
 
     <UserControl.Resources>
-        <!-- Etiquetas de campo claras y con buen respiro -->
+        <!-- Etiquetas proporcionadas al tamaño ampliado -->
         <Style x:Key="LabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
-            <Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
         <!-- Títulos de sección internos -->
         <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryBlueBrush}"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- RadioButton uniforme y cómodo -->
+        <!-- Contenedor de entrada más alto heredando tu estilo base -->
+        <Style x:Key="FormInputBorderStyle" TargetType="Border" BasedOn="{StaticResource InputBorderStyle}">
+            <Setter Property="Height" Value="44"/>
+        </Style>
+
+        <!-- RadioButton cómodo y alineado a la tipografía del formulario -->
         <Style x:Key="FormRadioButtonStyle" TargetType="RadioButton">
-            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontSize" Value="14.5"/>
             <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,22,0"/>
+            <Setter Property="Margin" Value="0,0,30,0"/>
         </Style>
 
-        <!-- TextBox limpio con placeholder integrado mediante la propiedad Tag -->
+        <!-- TextBox limpio con placeholder integrado -->
         <Style x:Key="FormTextBoxStyle" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontSize" Value="14.5"/>
             <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
             <Setter Property="CaretBrush" Value="{DynamicResource TextDarkBrush}"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="2,0"/>
-            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Padding" Value="4,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -54,7 +59,7 @@
                                        Foreground="{DynamicResource PlaceholderTextBrush}"
                                        FontSize="{TemplateBinding FontSize}"
                                        VerticalAlignment="Center"
-                                       Margin="4,0,0,0"
+                                       Margin="6,0,0,0"
                                        IsHitTestVisible="False"
                                        Visibility="Collapsed"/>
                         </Grid>
@@ -72,248 +77,229 @@
         </Style>
     </UserControl.Resources>
 
-    <!-- ScrollViewer en Auto: invisible mientras entre en pantalla, evita cortes al redimensionar -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="36,24" MaxWidth="1120" VerticalAlignment="Top">
+    <!-- TARJETA PRINCIPAL EXPANDIDA CON DISTRIBUCIÓN PROPORCIONAL -->
+    <Border Style="{StaticResource GoMedCardStyle}"
+            Margin="24,16,24,20"
+            MaxWidth="1360"
+            MaxHeight="760"
+            Padding="36,28">
+        <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <!-- Sección 1: Título -->
+                <RowDefinition Height="3*"/>
+                <!-- Sección 1: 3 filas proporcionales -->
                 <RowDefinition Height="Auto"/>
+                <!-- Sección 2: Título -->
+                <RowDefinition Height="2*"/>
+                <!-- Sección 2: 2 filas proporcionales -->
+                <RowDefinition Height="Auto"/>
+                <!-- Pie y acciones -->
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO SOBRIO CON BARRA DE ACENTO -->
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,22">
-                <Border Background="{DynamicResource PrimaryBlueBrush}"
-                        Width="4" Height="40" CornerRadius="2"
-                        Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="lblTituloVista"
-                               Text="Ficha de Paciente"
-                               Style="{StaticResource ViewTitleStyle}"
-                               FontSize="21"/>
-                    <TextBlock Text="Complete los datos personales y de contacto para registrar o actualizar el historial."
-                               Style="{StaticResource ViewSubtitleStyle}"
-                               FontSize="12.5"
-                               Margin="0,2,0,0"/>
-                </StackPanel>
-            </StackPanel>
+            <!-- Conservado oculto para compatibilidad con CargarPacienteWindow.xaml.cs -->
+            <TextBlock x:Name="lblTituloVista" Visibility="Collapsed"/>
 
-            <!-- TARJETA DEL FORMULARIO -->
-            <Border Grid.Row="1" Style="{StaticResource GoMedCardStyle}" Padding="32,26">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <!-- Sección 1: Título -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- Sección 1: Campos -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- Sección 2: Título -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- Sección 2: Campos -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- Pie y acciones -->
-                    </Grid.RowDefinitions>
-
-                    <!-- SECCIÓN 1: DATOS PERSONALES -->
-                    <Border Grid.Row="0"
-                            BorderBrush="{DynamicResource BorderCardBrush}"
-                            BorderThickness="0,0,0,1"
-                            Margin="0,0,0,16">
-                        <TextBlock Text="DATOS PERSONALES" Style="{StaticResource SectionHeaderStyle}"/>
-                    </Border>
-
-                    <!-- Grilla de 6 unidades: filas de 3 columnas (span 2) y de 2 columnas (span 3) -->
-                    <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- FILA 1: Nombre | Apellido | DNI -->
-                        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,22,18">
-                            <TextBlock Style="{StaticResource LabelStyle}">
-                                <Run Text="Nombre"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
-                            </TextBlock>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtNombre" Style="{StaticResource FormTextBoxStyle}" Tag="Ingrese el nombre"/>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,0,22,18">
-                            <TextBlock Style="{StaticResource LabelStyle}">
-                                <Run Text="Apellido"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
-                            </TextBlock>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtApellido" Style="{StaticResource FormTextBoxStyle}" Tag="Ingrese el apellido"/>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="2" Margin="0,0,0,18">
-                            <TextBlock Style="{StaticResource LabelStyle}">
-                                <Run Text="D.N.I."/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
-                            </TextBlock>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtDni" Style="{StaticResource FormTextBoxStyle}" Tag="Número de documento"/>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- FILA 2: Fecha de Nacimiento y Edad | Lugar de Nacimiento | Ocupación -->
-                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,22,18">
-                            <TextBlock Style="{StaticResource LabelStyle}">
-                                <Run Text="Fecha de Nacimiento"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
-                            </TextBlock>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="86"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource InputBorderStyle}">
-                                    <DatePicker x:Name="dpFechaNacimiento"
-                                                Background="Transparent"
-                                                BorderThickness="0"
-                                                FontSize="13.5"
-                                                VerticalContentAlignment="Center"
-                                                SelectedDateChanged="DpFechaNacimiento_SelectedDateChanged"/>
-                                </Border>
-                                <Border Grid.Column="2"
-                                        Background="{DynamicResource SidebarBackgroundActiveBrush}"
-                                        BorderBrush="{DynamicResource BorderCardBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6">
-                                    <TextBlock x:Name="lblEdad"
-                                               Text="-- años"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource PrimaryBlueBrush}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,0,22,18">
-                            <TextBlock Text="Lugar de Nacimiento" Style="{StaticResource LabelStyle}"/>
-                            <Border Style="{StaticResource InputBorderStyle}" Padding="4,0">
-                                <ComboBox x:Name="cmbLugarNacimiento"
-                                          IsEditable="True"
-                                          Background="Transparent"
-                                          BorderThickness="0"
-                                          FontSize="13.5"
-                                          VerticalContentAlignment="Center"/>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" Margin="0,0,0,18">
-                            <TextBlock Text="Ocupación / Profesión" Style="{StaticResource LabelStyle}"/>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtOcupacion" Style="{StaticResource FormTextBoxStyle}" Tag="Ej. Docente, Comerciante"/>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- FILA 3: Género | Estado Civil -->
-                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,4,22,6">
-                            <TextBlock Text="Género" Style="{StaticResource LabelStyle}"/>
-                            <StackPanel Orientation="Horizontal" Height="30" VerticalAlignment="Center">
-                                <RadioButton x:Name="rbMasculino" Content="Masculino" GroupName="Genero" Style="{StaticResource FormRadioButtonStyle}"/>
-                                <RadioButton x:Name="rbFemenino" Content="Femenino" GroupName="Genero" Style="{StaticResource FormRadioButtonStyle}"/>
-                                <RadioButton x:Name="rbOtro" Content="Otro" GroupName="Genero" Style="{StaticResource FormRadioButtonStyle}" Margin="0"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="2" Grid.Column="3" Grid.ColumnSpan="3" Margin="0,4,0,6">
-                            <TextBlock Text="Estado Civil" Style="{StaticResource LabelStyle}"/>
-                            <StackPanel Orientation="Horizontal" Height="30" VerticalAlignment="Center">
-                                <RadioButton x:Name="rbSoltero" Content="Soltero/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}"/>
-                                <RadioButton x:Name="rbCasado" Content="Casado/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}"/>
-                                <RadioButton x:Name="rbDivorciado" Content="Divorciado/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}"/>
-                                <RadioButton x:Name="rbViudo" Content="Viudo/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}" Margin="0"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- SECCIÓN 2: CONTACTO Y DOMICILIO -->
-                    <Border Grid.Row="2"
-                            BorderBrush="{DynamicResource BorderCardBrush}"
-                            BorderThickness="0,0,0,1"
-                            Margin="0,22,0,16">
-                        <TextBlock Text="CONTACTO Y DOMICILIO" Style="{StaticResource SectionHeaderStyle}"/>
-                    </Border>
-
-                    <Grid Grid.Row="3">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- FILA 4: Teléfono | Email -->
-                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,22,18">
-                            <TextBlock Text="Teléfono Móvil" Style="{StaticResource LabelStyle}"/>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtTelefono" Style="{StaticResource FormTextBoxStyle}" Tag="Ej. 385 555-1234"/>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,18">
-                            <TextBlock Text="Correo Electrónico" Style="{StaticResource LabelStyle}"/>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtEmail" Style="{StaticResource FormTextBoxStyle}" Tag="ejemplo@correo.com"/>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- FILA 5: Dirección a ancho completo -->
-                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,4">
-                            <TextBlock Text="Dirección de Domicilio" Style="{StaticResource LabelStyle}"/>
-                            <Border Style="{StaticResource InputBorderStyle}">
-                                <TextBox x:Name="txtDireccion" Style="{StaticResource FormTextBoxStyle}" Tag="Calle, número, piso/dpto, barrio"/>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- PIE: NOTA DE OBLIGATORIOS Y BOTONES DE ACCIÓN -->
-                    <Grid Grid.Row="4" Margin="0,24,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <Separator Grid.Row="0" Background="{DynamicResource BorderCardBrush}" Margin="0,0,0,18"/>
-
-                        <Grid Grid.Row="1">
-                            <TextBlock Text="* Campos obligatorios"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource PlaceholderTextBrush}"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Left"/>
-
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button x:Name="btnCancelar"
-                                        Content="Cancelar"
-                                        Style="{StaticResource CancelButtonStyle}"
-                                        Click="btnCancelar_Click"
-                                        Margin="0,0,12,0"/>
-
-                                <Button x:Name="btnGuardar"
-                                        Content="Guardar Paciente"
-                                        Style="{StaticResource AccentButtonStyle}"
-                                        Click="BtnGuardar_Click"/>
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-                </Grid>
+            <!-- SECCIÓN 1: DATOS PERSONALES -->
+            <Border Grid.Row="0"
+                    BorderBrush="{DynamicResource BorderCardBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="0,0,0,8"
+                    Margin="0,0,0,8">
+                <TextBlock Text="DATOS PERSONALES" Style="{StaticResource SectionHeaderStyle}"/>
             </Border>
+
+            <!-- Grilla de 6 unidades: filas de 3 columnas (span 2) y de 2 columnas (span 3) -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="76"/>
+                    <RowDefinition Height="*" MinHeight="76"/>
+                    <RowDefinition Height="*" MinHeight="74"/>
+                </Grid.RowDefinitions>
+
+                <!-- FILA 1: Nombre | Apellido | DNI -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Center" Margin="0,0,32,0">
+                    <TextBlock Style="{StaticResource LabelStyle}">
+                        <Run Text="Nombre"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
+                    </TextBlock>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtNombre" Style="{StaticResource FormTextBoxStyle}" Tag="Ingrese el nombre"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center" Margin="0,0,32,0">
+                    <TextBlock Style="{StaticResource LabelStyle}">
+                        <Run Text="Apellido"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
+                    </TextBlock>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtApellido" Style="{StaticResource FormTextBoxStyle}" Tag="Ingrese el apellido"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="2" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource LabelStyle}">
+                        <Run Text="D.N.I."/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
+                    </TextBlock>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtDni" Style="{StaticResource FormTextBoxStyle}" Tag="Número de documento"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- FILA 2: Fecha de Nacimiento y Edad | Lugar de Nacimiento | Ocupación -->
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Center" Margin="0,0,32,0">
+                    <TextBlock Style="{StaticResource LabelStyle}">
+                        <Run Text="Fecha de Nacimiento"/><Run Text=" *" Foreground="{DynamicResource PrimaryBlueBrush}"/>
+                    </TextBlock>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="102"/>
+                        </Grid.ColumnDefinitions>
+                        <controls:SelectorFecha x:Name="dpFechaNacimiento"
+                                                Grid.Column="0"
+                                                Height="44"
+                                                AbrirEnVistaAnios="True"
+                                                SoloFechasPasadas="True"
+                                                SelectedDateChanged="DpFechaNacimiento_SelectedDateChanged"/>
+                        <Border Grid.Column="2"
+                                Height="44"
+                                Background="{DynamicResource SidebarBackgroundActiveBrush}"
+                                BorderBrush="{DynamicResource BorderCardBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <TextBlock x:Name="lblEdad"
+                                       Text="-- años"
+                                       FontSize="13.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryBlueBrush}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center" Margin="0,0,32,0">
+                    <TextBlock Text="Lugar de Nacimiento" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource FormInputBorderStyle}" Padding="6,0">
+                        <ComboBox x:Name="cmbLugarNacimiento"
+                                  IsEditable="True"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  FontSize="14.5"
+                                  VerticalContentAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" VerticalAlignment="Center">
+                    <TextBlock Text="Ocupación / Profesión" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtOcupacion" Style="{StaticResource FormTextBoxStyle}" Tag="Ej. Docente, Comerciante"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- FILA 3: Género | Estado Civil -->
+                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" VerticalAlignment="Center" Margin="0,0,32,0">
+                    <TextBlock Text="Género" Style="{StaticResource LabelStyle}"/>
+                    <StackPanel Orientation="Horizontal" Height="38" VerticalAlignment="Center">
+                        <RadioButton x:Name="rbMasculino" Content="Masculino" GroupName="Genero" Style="{StaticResource FormRadioButtonStyle}"/>
+                        <RadioButton x:Name="rbFemenino" Content="Femenino" GroupName="Genero" Style="{StaticResource FormRadioButtonStyle}"/>
+                        <RadioButton x:Name="rbOtro" Content="Otro" GroupName="Genero" Style="{StaticResource FormRadioButtonStyle}" Margin="0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="3" Grid.ColumnSpan="3" VerticalAlignment="Center">
+                    <TextBlock Text="Estado Civil" Style="{StaticResource LabelStyle}"/>
+                    <StackPanel Orientation="Horizontal" Height="38" VerticalAlignment="Center">
+                        <RadioButton x:Name="rbSoltero" Content="Soltero/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}"/>
+                        <RadioButton x:Name="rbCasado" Content="Casado/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}"/>
+                        <RadioButton x:Name="rbDivorciado" Content="Divorciado/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}"/>
+                        <RadioButton x:Name="rbViudo" Content="Viudo/a" GroupName="EstadoCivil" Style="{StaticResource FormRadioButtonStyle}" Margin="0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- SECCIÓN 2: CONTACTO Y DOMICILIO -->
+            <Border Grid.Row="2"
+                    BorderBrush="{DynamicResource BorderCardBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="0,0,0,8"
+                    Margin="0,12,0,8">
+                <TextBlock Text="CONTACTO Y DOMICILIO" Style="{StaticResource SectionHeaderStyle}"/>
+            </Border>
+
+            <Grid Grid.Row="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="76"/>
+                    <RowDefinition Height="*" MinHeight="76"/>
+                </Grid.RowDefinitions>
+
+                <!-- FILA 4: Teléfono | Email -->
+                <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,32,0">
+                    <TextBlock Text="Teléfono Móvil" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtTelefono" Style="{StaticResource FormTextBoxStyle}" Tag="Ej. 385 555-1234"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Correo Electrónico" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtEmail" Style="{StaticResource FormTextBoxStyle}" Tag="ejemplo@correo.com"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- FILA 5: Dirección a ancho completo -->
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Center">
+                    <TextBlock Text="Dirección de Domicilio" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource FormInputBorderStyle}">
+                        <TextBox x:Name="txtDireccion" Style="{StaticResource FormTextBoxStyle}" Tag="Calle, número, piso/dpto, barrio"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- PIE: NOTA DE OBLIGATORIOS Y BOTONES DE ACCIÓN -->
+            <Grid Grid.Row="4" Margin="0,14,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Separator Grid.Row="0" Background="{DynamicResource BorderCardBrush}" Margin="0,0,0,18"/>
+
+                <Grid Grid.Row="1">
+                    <TextBlock Text="* Campos obligatorios"
+                               FontSize="13"
+                               Foreground="{DynamicResource PlaceholderTextBrush}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="btnCancelar"
+                                Content="Cancelar"
+                                Style="{StaticResource CancelButtonStyle}"
+                                Click="btnCancelar_Click"
+                                Margin="0,0,12,0"/>
+
+                        <Button x:Name="btnGuardar"
+                                Content="Guardar Paciente"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Click="BtnGuardar_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </Grid>
-    </ScrollViewer>
+    </Border>
 </UserControl>

@@ -7,26 +7,27 @@
              d:DesignHeight="750" d:DesignWidth="1100"
              Background="{DynamicResource AppBackgroundBrush}">
 
-    <Grid Margin="18,14,18,18">
+    <Grid Margin="12,8,12,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- BARRA SUPERIOR COMPACTA: PACIENTE + CONTROLES DE VISTA -->
-        <Border Grid.Row="0" Style="{StaticResource GoMedCardStyle}" Padding="16,10" Margin="0,0,0,12" CornerRadius="10">
+        <!-- BARRA SUPERIOR EN UNA SOLA FILA COMPACTA -->
+        <Border Grid.Row="0" Style="{StaticResource GoMedCardStyle}" Padding="12,8" Margin="0,0,0,8" CornerRadius="10">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="340"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10*" MinWidth="250" MaxWidth="380"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" MinWidth="12"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0" Text="👤 Paciente:" 
-                           FontWeight="Bold" FontSize="14" 
+                           FontWeight="Bold" FontSize="13.5" 
                            Foreground="{DynamicResource TextDarkBrush}" 
-                           VerticalAlignment="Center" Margin="0,0,12,0"/>
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
 
                 <ComboBox Grid.Column="1" x:Name="cbPacientes" 
                           IsEditable="True" 
@@ -35,73 +36,85 @@
                           SelectedValuePath="Id"
                           SelectionChanged="CbPacientes_SelectionChanged"
                           KeyUp="CbPacientes_KeyUp"
+                          VerticalAlignment="Center"
+                          VerticalContentAlignment="Center"
                           Height="38"/>
 
-                <TextBlock Grid.Column="2" 
-                           Text="💡 Rueda del mouse: Zoom  |  Arrastrar: Mover encuadre  |  Doble clic: Restablecer" 
-                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" 
-                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="15,0"/>
+                <Button Grid.Column="2" x:Name="btnCargarVarias" Content="📥 Cargar varias"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Padding="11,5" Margin="8,0,0,0" VerticalAlignment="Center"
+                        Click="BtnCargarVarias_Click"
+                        ToolTip="Seleccionar hasta 4 fotos y acomodar la vista automáticamente"/>
 
                 <!-- Controles de disposición -->
-                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="chkRellenar" Content="Expandir fotos" 
-                              Foreground="{DynamicResource TextDarkBrush}" FontWeight="SemiBold"
-                              VerticalAlignment="Center" Margin="0,0,16,0" Cursor="Hand"
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="chkRellenar" Content="Llenar cuadro" 
+                              Foreground="{DynamicResource TextDarkBrush}" FontWeight="SemiBold" FontSize="12.5"
+                              VerticalAlignment="Center" Margin="0,0,12,0" Cursor="Hand"
                               Checked="ChkRellenar_Changed" Unchecked="ChkRellenar_Changed"
-                              ToolTip="Hace que las imágenes cubran todo el recuadro sin bordes vacíos"/>
+                              ToolTip="Expande cada foto para cubrir todo el recuadro (podés arrastrarla para encuadrar)"/>
 
-                    <Button x:Name="btnVista2" Content="◫ 2 Fotos (Grande)" 
-                            Style="{StaticResource CancelButtonStyle}" Padding="12,6" Margin="0,0,6,0"
-                            Click="BtnVista2_Click" ToolTip="Mostrar 2 fotos grandes lado a lado"/>
+                    <Button x:Name="btnVista2" Content="2 Col" 
+                            Style="{StaticResource CancelButtonStyle}" Padding="9,5" Margin="0,0,4,0" FontSize="12"
+                            Click="BtnVista2_Click" ToolTip="2 fotos lado a lado a altura completa"/>
 
-                    <Button x:Name="btnVista4" Content="⊞ 4 Fotos" 
-                            Style="{StaticResource AccentButtonStyle}" Padding="12,6"
-                            Click="BtnVista4_Click" ToolTip="Mostrar cuadrícula de hasta 4 fotos"/>
+                    <Button x:Name="btnVista3" Content="3 Col" 
+                            Style="{StaticResource CancelButtonStyle}" Padding="9,5" Margin="0,0,4,0" FontSize="12"
+                            Click="BtnVista3_Click" ToolTip="3 fotos en columnas a altura completa"/>
+
+                    <Button x:Name="btnVista4Col" Content="4 Col" 
+                            Style="{StaticResource CancelButtonStyle}" Padding="9,5" Margin="0,0,4,0" FontSize="12"
+                            Click="BtnVista4Col_Click" ToolTip="4 fotos en columnas a altura completa (ideal para fotos verticales)"/>
+
+                    <Button x:Name="btnVista4Grid" Content="⊞ 2×2" 
+                            Style="{StaticResource AccentButtonStyle}" Padding="9,5" Margin="0,0,10,0" FontSize="12"
+                            Click="BtnVista4Grid_Click" ToolTip="Cuadrícula de 2×2 (ideal para fotos horizontales)"/>
+
+                    <Button x:Name="btnToggleMenu" Content="◧ Menú"
+                            Style="{StaticResource CancelButtonStyle}" Padding="9,5" FontSize="12"
+                            Click="BtnToggleMenu_Click" ToolTip="Oculta o muestra la barra lateral"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ÁREA PRINCIPAL DE COMPARACIÓN FOTOGRÁFICA -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition x:Name="rowSeparador" Height="12"/>
-                <RowDefinition x:Name="rowInferior" Height="*"/>
-            </Grid.RowDefinitions>
+        <!-- ÁREA PRINCIPAL ADAPTABLE (1x1, 1x2, 1x3, 1x4 o 2x2) -->
+        <UniformGrid x:Name="gridFotos" Grid.Row="1" Rows="2" Columns="2" Margin="-5">
 
             <!-- ==================== SLOT 1 ==================== -->
-            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource GoMedCardStyle}" Padding="10" Margin="0" CornerRadius="10">
+            <Border x:Name="cardSlot1" Style="{StaticResource GoMedCardStyle}" Padding="8" Margin="5" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                    <DockPanel Grid.Row="0" Margin="2,0,2,6">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Cambiar Foto" Style="{StaticResource CancelButtonStyle}" Padding="10,4" FontSize="12" Click="BtnSeleccionar1_Click"/>
-                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="8,4" FontSize="12" Margin="6,0,0,0" Click="BtnLimpiar1_Click" ToolTip="Quitar foto"/>
+                            <Button x:Name="btnFoco1" Content="⤢" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="1" Click="BtnFoco_Click" ToolTip="Maximizar / Restaurar este cuadro"/>
+                            <Button Content="↺" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="1" Click="BtnRotarIzq_Click" ToolTip="Rotar 90° a la izquierda"/>
+                            <Button Content="↻" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,6,0" Tag="1" Click="BtnRotarDer_Click" ToolTip="Rotar 90° a la derecha"/>
+                            <Button Content="Cambiar" Style="{StaticResource CancelButtonStyle}" Padding="8,3" FontSize="11.5" Click="BtnSeleccionar1_Click"/>
+                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="11.5" Margin="4,0,0,0" Click="BtnLimpiar1_Click" ToolTip="Quitar foto"/>
                         </StackPanel>
-                        <TextBlock x:Name="lblInfo1" Text="Foto 1 — Sin seleccionar" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="lblInfo1" Text="Foto 1 — Sin seleccionar" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                     </DockPanel>
 
-                    <Border Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8">
+                    <Border x:Name="visorBorder1" Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                         <Grid x:Name="contenedor1" ClipToBounds="True" Background="Transparent" Cursor="Hand"
-      Tag="1"
-      MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
-      MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
-      MouseMove="Contenedor_MouseMove"
-      MouseWheel="Contenedor_MouseWheel">
+                              Tag="1"
+                              MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
+                              MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
+                              MouseMove="Contenedor_MouseMove"
+                              MouseWheel="Contenedor_MouseWheel">
                             <StackPanel x:Name="panelVacio1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="🖼️" FontSize="38" HorizontalAlignment="Center" Opacity="0.6"/>
-                                <TextBlock Text="Haga clic aquí para elegir la Foto 1" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                <TextBlock Text="🖼️" FontSize="36" HorizontalAlignment="Center" Opacity="0.6"/>
+                                <TextBlock Text="Clic para elegir Foto 1" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"/>
                             </StackPanel>
-                            <Image x:Name="imgSlot1" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                            <Image x:Name="imgSlot1" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.LayoutTransform>
+                                    <RotateTransform x:Name="rotate1" Angle="0"/>
+                                </Image.LayoutTransform>
                                 <Image.RenderTransform>
                                     <TransformGroup>
                                         <ScaleTransform x:Name="scale1" ScaleX="1" ScaleY="1"/>
@@ -115,33 +128,40 @@
             </Border>
 
             <!-- ==================== SLOT 2 ==================== -->
-            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource GoMedCardStyle}" Padding="10" Margin="0" CornerRadius="10">
+            <Border x:Name="cardSlot2" Style="{StaticResource GoMedCardStyle}" Padding="8" Margin="5" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                    <DockPanel Grid.Row="0" Margin="2,0,2,6">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Cambiar Foto" Style="{StaticResource CancelButtonStyle}" Padding="10,4" FontSize="12" Click="BtnSeleccionar2_Click"/>
-                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="8,4" FontSize="12" Margin="6,0,0,0" Click="BtnLimpiar2_Click" ToolTip="Quitar foto"/>
+                            <Button x:Name="btnFoco2" Content="⤢" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="2" Click="BtnFoco_Click" ToolTip="Maximizar / Restaurar este cuadro"/>
+                            <Button Content="↺" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="2" Click="BtnRotarIzq_Click" ToolTip="Rotar 90° a la izquierda"/>
+                            <Button Content="↻" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,6,0" Tag="2" Click="BtnRotarDer_Click" ToolTip="Rotar 90° a la derecha"/>
+                            <Button Content="Cambiar" Style="{StaticResource CancelButtonStyle}" Padding="8,3" FontSize="11.5" Click="BtnSeleccionar2_Click"/>
+                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="11.5" Margin="4,0,0,0" Click="BtnLimpiar2_Click" ToolTip="Quitar foto"/>
                         </StackPanel>
-                        <TextBlock x:Name="lblInfo2" Text="Foto 2 — Sin seleccionar" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="lblInfo2" Text="Foto 2 — Sin seleccionar" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                     </DockPanel>
 
-                    <Border Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8">
+                    <Border x:Name="visorBorder2" Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                         <Grid x:Name="contenedor2" ClipToBounds="True" Background="Transparent" Cursor="Hand"
-      Tag="2"
-      MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
-      MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
-      MouseMove="Contenedor_MouseMove"
-      MouseWheel="Contenedor_MouseWheel">
+                              Tag="2"
+                              MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
+                              MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
+                              MouseMove="Contenedor_MouseMove"
+                              MouseWheel="Contenedor_MouseWheel">
                             <StackPanel x:Name="panelVacio2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="🖼️" FontSize="38" HorizontalAlignment="Center" Opacity="0.6"/>
-                                <TextBlock Text="Haga clic aquí para elegir la Foto 2" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                <TextBlock Text="🖼️" FontSize="36" HorizontalAlignment="Center" Opacity="0.6"/>
+                                <TextBlock Text="Clic para elegir Foto 2" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"/>
                             </StackPanel>
-                            <Image x:Name="imgSlot2" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                            <Image x:Name="imgSlot2" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.LayoutTransform>
+                                    <RotateTransform x:Name="rotate2" Angle="0"/>
+                                </Image.LayoutTransform>
                                 <Image.RenderTransform>
                                     <TransformGroup>
                                         <ScaleTransform x:Name="scale2" ScaleX="1" ScaleY="1"/>
@@ -155,33 +175,40 @@
             </Border>
 
             <!-- ==================== SLOT 3 ==================== -->
-            <Border x:Name="cardSlot3" Grid.Row="2" Grid.Column="0" Style="{StaticResource GoMedCardStyle}" Padding="10" Margin="0" CornerRadius="10">
+            <Border x:Name="cardSlot3" Style="{StaticResource GoMedCardStyle}" Padding="8" Margin="5" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                    <DockPanel Grid.Row="0" Margin="2,0,2,6">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Cambiar Foto" Style="{StaticResource CancelButtonStyle}" Padding="10,4" FontSize="12" Click="BtnSeleccionar3_Click"/>
-                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="8,4" FontSize="12" Margin="6,0,0,0" Click="BtnLimpiar3_Click" ToolTip="Quitar foto"/>
+                            <Button x:Name="btnFoco3" Content="⤢" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="3" Click="BtnFoco_Click" ToolTip="Maximizar / Restaurar este cuadro"/>
+                            <Button Content="↺" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="3" Click="BtnRotarIzq_Click" ToolTip="Rotar 90° a la izquierda"/>
+                            <Button Content="↻" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,6,0" Tag="3" Click="BtnRotarDer_Click" ToolTip="Rotar 90° a la derecha"/>
+                            <Button Content="Cambiar" Style="{StaticResource CancelButtonStyle}" Padding="8,3" FontSize="11.5" Click="BtnSeleccionar3_Click"/>
+                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="11.5" Margin="4,0,0,0" Click="BtnLimpiar3_Click" ToolTip="Quitar foto"/>
                         </StackPanel>
-                        <TextBlock x:Name="lblInfo3" Text="Foto 3 — Sin seleccionar" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="lblInfo3" Text="Foto 3 — Sin seleccionar" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                     </DockPanel>
 
-                    <Border Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8">
+                    <Border x:Name="visorBorder3" Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                         <Grid x:Name="contenedor3" ClipToBounds="True" Background="Transparent" Cursor="Hand"
-      Tag="3"
-      MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
-      MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
-      MouseMove="Contenedor_MouseMove"
-      MouseWheel="Contenedor_MouseWheel">
+                              Tag="3"
+                              MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
+                              MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
+                              MouseMove="Contenedor_MouseMove"
+                              MouseWheel="Contenedor_MouseWheel">
                             <StackPanel x:Name="panelVacio3" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="🖼️" FontSize="38" HorizontalAlignment="Center" Opacity="0.6"/>
-                                <TextBlock Text="Haga clic aquí para elegir la Foto 3" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                <TextBlock Text="🖼️" FontSize="36" HorizontalAlignment="Center" Opacity="0.6"/>
+                                <TextBlock Text="Clic para elegir Foto 3" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"/>
                             </StackPanel>
-                            <Image x:Name="imgSlot3" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                            <Image x:Name="imgSlot3" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.LayoutTransform>
+                                    <RotateTransform x:Name="rotate3" Angle="0"/>
+                                </Image.LayoutTransform>
                                 <Image.RenderTransform>
                                     <TransformGroup>
                                         <ScaleTransform x:Name="scale3" ScaleX="1" ScaleY="1"/>
@@ -195,33 +222,40 @@
             </Border>
 
             <!-- ==================== SLOT 4 ==================== -->
-            <Border x:Name="cardSlot4" Grid.Row="2" Grid.Column="2" Style="{StaticResource GoMedCardStyle}" Padding="10" Margin="0" CornerRadius="10">
+            <Border x:Name="cardSlot4" Style="{StaticResource GoMedCardStyle}" Padding="8" Margin="5" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                    <DockPanel Grid.Row="0" Margin="2,0,2,6">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Cambiar Foto" Style="{StaticResource CancelButtonStyle}" Padding="10,4" FontSize="12" Click="BtnSeleccionar4_Click"/>
-                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="8,4" FontSize="12" Margin="6,0,0,0" Click="BtnLimpiar4_Click" ToolTip="Quitar foto"/>
+                            <Button x:Name="btnFoco4" Content="⤢" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="4" Click="BtnFoco_Click" ToolTip="Maximizar / Restaurar este cuadro"/>
+                            <Button Content="↺" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,4,0" Tag="4" Click="BtnRotarIzq_Click" ToolTip="Rotar 90° a la izquierda"/>
+                            <Button Content="↻" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="12" Margin="0,0,6,0" Tag="4" Click="BtnRotarDer_Click" ToolTip="Rotar 90° a la derecha"/>
+                            <Button Content="Cambiar" Style="{StaticResource CancelButtonStyle}" Padding="8,3" FontSize="11.5" Click="BtnSeleccionar4_Click"/>
+                            <Button Content="✕" Style="{StaticResource CancelButtonStyle}" Padding="7,3" FontSize="11.5" Margin="4,0,0,0" Click="BtnLimpiar4_Click" ToolTip="Quitar foto"/>
                         </StackPanel>
-                        <TextBlock x:Name="lblInfo4" Text="Foto 4 — Sin seleccionar" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="lblInfo4" Text="Foto 4 — Sin seleccionar" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextDarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                     </DockPanel>
 
-                    <Border Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8">
+                    <Border x:Name="visorBorder4" Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                         <Grid x:Name="contenedor4" ClipToBounds="True" Background="Transparent" Cursor="Hand"
-                        Tag="4"
-                        MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
-                        MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
-                        MouseMove="Contenedor_MouseMove"
-                        MouseWheel="Contenedor_MouseWheel">
+                              Tag="4"
+                              MouseLeftButtonDown="Contenedor_MouseLeftButtonDown"
+                              MouseLeftButtonUp="Contenedor_MouseLeftButtonUp"
+                              MouseMove="Contenedor_MouseMove"
+                              MouseWheel="Contenedor_MouseWheel">
                             <StackPanel x:Name="panelVacio4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="🖼️" FontSize="38" HorizontalAlignment="Center" Opacity="0.6"/>
-                                <TextBlock Text="Haga clic aquí para elegir la Foto 4" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                <TextBlock Text="🖼️" FontSize="36" HorizontalAlignment="Center" Opacity="0.6"/>
+                                <TextBlock Text="Clic para elegir Foto 4" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"/>
                             </StackPanel>
-                            <Image x:Name="imgSlot4" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                            <Image x:Name="imgSlot4" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.LayoutTransform>
+                                    <RotateTransform x:Name="rotate4" Angle="0"/>
+                                </Image.LayoutTransform>
                                 <Image.RenderTransform>
                                     <TransformGroup>
                                         <ScaleTransform x:Name="scale4" ScaleX="1" ScaleY="1"/>
@@ -233,6 +267,7 @@
                     </Border>
                 </Grid>
             </Border>
-        </Grid>
+
+        </UniformGrid>
     </Grid>
 </UserControl>

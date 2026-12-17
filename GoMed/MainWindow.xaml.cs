@@ -14,8 +14,11 @@ namespace GoMed
     {
         private readonly Stack<(UserControl Vista, string Titulo, Button? BotonSidebar)> _historialNavegacion = new();
         private Button? _botonSidebarActual;
+        private bool _sidebarVisible = true;
 
         public static MainWindow? Instance => Application.Current.MainWindow as MainWindow;
+        public bool EsSidebarVisible => _sidebarVisible;
+        public event Action<bool>? SidebarVisibilidadCambiada;
 
         public MainWindow()
         {
@@ -28,7 +31,76 @@ namespace GoMed
 
             MarcarBotonSidebarActivo(btnNavInicio);
             ActualizarIndicadorTema();
+            ActualizarEstadoVentana();
         }
+
+        #region CONTROLES DE VENTANA PERSONALIZADOS
+
+        private void MainWindow_StateChanged(object? sender, EventArgs e)
+        {
+            ActualizarEstadoVentana();
+        }
+
+        private void ActualizarEstadoVentana()
+        {
+            bool maximizada = WindowState == WindowState.Maximized;
+            RootGrid.Margin = maximizada ? new Thickness(7) : new Thickness(0);
+            iconMaximizar.Visibility = maximizada ? Visibility.Collapsed : Visibility.Visible;
+            iconRestaurar.Visibility = maximizada ? Visibility.Visible : Visibility.Collapsed;
+            btnMaximizar.ToolTip = maximizada ? "Restaurar tamaño" : "Maximizar";
+        }
+
+        private void BtnMinimizar_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        private void BtnMaximizar_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+        }
+
+        private void BtnCerrar_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        #endregion
+
+        #region CONTROL DEL MENÚ LATERAL (SIDEBAR)
+
+        public void EstablecerSidebarVisible(bool visible)
+        {
+            _sidebarVisible = visible;
+            if (visible)
+            {
+                SidebarContainer.Visibility = Visibility.Visible;
+                colSidebar.Width = new GridLength(248);
+                btnToggleSidebar.ToolTip = "Ocultar menú lateral";
+            }
+            else
+            {
+                SidebarContainer.Visibility = Visibility.Collapsed;
+                colSidebar.Width = new GridLength(0);
+                btnToggleSidebar.ToolTip = "Mostrar menú lateral";
+            }
+
+            SidebarVisibilidadCambiada?.Invoke(_sidebarVisible);
+        }
+
+        public void AlternarSidebar()
+        {
+            EstablecerSidebarVisible(!_sidebarVisible);
+        }
+
+        private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e)
+        {
+            AlternarSidebar();
+        }
+
+        #endregion
 
         #region MODO OSCURO / CLARO
 
@@ -42,13 +114,15 @@ namespace GoMed
         {
             if (App.EsModoOscuro)
             {
-                lblIconoTema.Text = "☀️";
-                lblTextoTema.Text = " Claro";
+                iconSol.Visibility = Visibility.Visible;
+                iconLuna.Visibility = Visibility.Collapsed;
+                lblTextoTema.Text = "Claro";
             }
             else
             {
-                lblIconoTema.Text = "🌙";
-                lblTextoTema.Text = " Oscuro";
+                iconSol.Visibility = Visibility.Collapsed;
+                iconLuna.Visibility = Visibility.Visible;
+                lblTextoTema.Text = "Oscuro";
             }
         }
 
@@ -151,6 +225,7 @@ namespace GoMed
                 btnNavFichaVer,
                 btnNavConsultas,
                 btnNavNuevaConsulta,
+                btnNavComparativa,
                 btnNavRecetas
             };
 

@@ -76,15 +76,20 @@ namespace GoMed
                 MessageBox.Show("Por favor, ingrese un motivo de consulta.", "Datos Incompletos", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            if (dpFechaConsulta.SelectedDate == null)
+            {
+                MessageBox.Show("Por favor, ingrese una fecha de consulta válida.", "Datos Incompletos", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
             var nuevaConsulta = new Consulta
             {
                 PacienteID = (int)cmbPaciente.SelectedValue,
                 MedicoID = _medicoId,
-                Fecha = dpFechaConsulta.SelectedDate ?? DateTime.Now,
-                MotivoConsulta = txtMotivo.Text,
-                Diagnostico = cmbDiagnostico.Text,
-                PlanTratamiento = txtPlan.Text,
+                Fecha = dpFechaConsulta.SelectedDate.Value,
+                MotivoConsulta = txtMotivo.Text.Trim(),
+                Diagnostico = cmbDiagnostico.Text.Trim(),
+                PlanTratamiento = txtPlan.Text.Trim(),
                 RutaFoto = null
             };
 

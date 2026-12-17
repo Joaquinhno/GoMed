@@ -2,6 +2,7 @@
 using GoMed.Models;
 using GoMed.Utils;
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,6 +11,8 @@ namespace GoMed
 {
     public partial class CargarPacienteWindow : UserControl
     {
+        private static readonly CultureInfo CulturaEsAr = new CultureInfo("es-AR");
+
         // Variable para saber si estamos editando (si es mayor a 0, estamos editando)
         private int _pacienteIdAEditar = 0;
 
@@ -28,6 +31,19 @@ namespace GoMed
             btnGuardar.Content = "💾 Actualizar Paciente";
 
             CargarDatosDelPaciente();
+        }
+
+        private static string CapitalizarPalabras(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return string.Empty;
+
+            var palabras = texto
+                .Trim()
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => char.ToUpper(p[0], CulturaEsAr) + p.Substring(1).ToLower(CulturaEsAr));
+
+            return string.Join(" ", palabras);
         }
 
         private void CargarDatosDelPaciente()
@@ -75,14 +91,14 @@ namespace GoMed
             }
         }
 
-        private void DpFechaNacimiento_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        private void DpFechaNacimiento_SelectedDateChanged(object? sender, DateTime? fecha)
         {
-            if (dpFechaNacimiento.SelectedDate.HasValue)
+            if (fecha.HasValue)
             {
                 var hoy = DateTime.Today;
-                int edad = hoy.Year - dpFechaNacimiento.SelectedDate.Value.Year;
-                if (dpFechaNacimiento.SelectedDate.Value.Date > hoy.AddYears(-edad)) edad--;
-                lblEdad.Text = $"Edad: {edad} años";
+                int edad = hoy.Year - fecha.Value.Year;
+                if (fecha.Value.Date > hoy.AddYears(-edad)) edad--;
+                lblEdad.Text = $"{edad} años";
             }
             else
             {
@@ -98,6 +114,10 @@ namespace GoMed
                 return;
             }
 
+            string nombreFormateado = CapitalizarPalabras(txtNombre.Text);
+            string apellidoFormateado = CapitalizarPalabras(txtApellido.Text);
+            string dniLimpio = txtDni.Text.Trim();
+
             try
             {
                 using (var context = new GoMed.Data.AppContext())
@@ -106,17 +126,17 @@ namespace GoMed
                     {
                         var nuevoPaciente = new Paciente
                         {
-                            Nombre = txtNombre.Text,
-                            Apellido = txtApellido.Text,
-                            Dni = txtDni.Text,
+                            Nombre = nombreFormateado,
+                            Apellido = apellidoFormateado,
+                            Dni = dniLimpio,
                             FechaNacimiento = dpFechaNacimiento.SelectedDate ?? DateTime.Now,
-                            LugarNacimiento = cmbLugarNacimiento.Text,
-                            Direccion = txtDireccion.Text,
-                            Telefono = txtTelefono.Text,
-                            Email = txtEmail.Text,
+                            LugarNacimiento = cmbLugarNacimiento.Text.Trim(),
+                            Direccion = txtDireccion.Text.Trim(),
+                            Telefono = txtTelefono.Text.Trim(),
+                            Email = txtEmail.Text.Trim(),
                             Genero = ObtenerGeneroSeleccionado(),
                             EstadoCivil = ObtenerEstadoCivilSeleccionado(),
-                            Ocupacion = txtOcupacion.Text,
+                            Ocupacion = txtOcupacion.Text.Trim(),
                             MedicoID = SesionUsuario.MedicoID,
                             FichaClinica = new FichaClinica { AntecedentesPersonales = "", AntecedentesFamiliares = "", Notas = "", ExamenFisico = "" }
                         };
@@ -128,17 +148,17 @@ namespace GoMed
                         var pacienteExistente = context.Pacientes.Find(_pacienteIdAEditar);
                         if (pacienteExistente != null)
                         {
-                            pacienteExistente.Nombre = txtNombre.Text;
-                            pacienteExistente.Apellido = txtApellido.Text;
-                            pacienteExistente.Dni = txtDni.Text;
+                            pacienteExistente.Nombre = nombreFormateado;
+                            pacienteExistente.Apellido = apellidoFormateado;
+                            pacienteExistente.Dni = dniLimpio;
                             pacienteExistente.FechaNacimiento = dpFechaNacimiento.SelectedDate ?? DateTime.Now;
-                            pacienteExistente.LugarNacimiento = cmbLugarNacimiento.Text;
-                            pacienteExistente.Direccion = txtDireccion.Text;
-                            pacienteExistente.Telefono = txtTelefono.Text;
-                            pacienteExistente.Email = txtEmail.Text;
+                            pacienteExistente.LugarNacimiento = cmbLugarNacimiento.Text.Trim();
+                            pacienteExistente.Direccion = txtDireccion.Text.Trim();
+                            pacienteExistente.Telefono = txtTelefono.Text.Trim();
+                            pacienteExistente.Email = txtEmail.Text.Trim();
                             pacienteExistente.Genero = ObtenerGeneroSeleccionado();
                             pacienteExistente.EstadoCivil = ObtenerEstadoCivilSeleccionado();
-                            pacienteExistente.Ocupacion = txtOcupacion.Text;
+                            pacienteExistente.Ocupacion = txtOcupacion.Text.Trim();
 
                             context.Pacientes.Update(pacienteExistente);
                             MessageBox.Show("Datos del paciente actualizados exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);

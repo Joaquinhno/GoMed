@@ -1,7 +1,8 @@
-﻿using System.Windows;
-using System.Windows.Media;
-using GoMed.Data;
+﻿using GoMed.Data;
+using GoMed.Utils;
 using Microsoft.EntityFrameworkCore;
+using System.Windows;
+using System.Windows.Media;
 
 namespace GoMed
 {
@@ -11,6 +12,9 @@ namespace GoMed
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            bool modoOscuroGuardado = PreferenciasApp.CargarModoOscuro();
+            AplicarTema(modoOscuroGuardado, guardar: false);
+
             base.OnStartup(e);
 
             using (var context = new GoMed.Data.AppContext())
@@ -21,12 +25,17 @@ namespace GoMed
 
         public static void AlternarTema()
         {
-            AplicarTema(!EsModoOscuro);
+            AplicarTema(!EsModoOscuro, guardar: true);
         }
 
-        public static void AplicarTema(bool oscuro)
+        public static void AplicarTema(bool oscuro, bool guardar = true)
         {
             EsModoOscuro = oscuro;
+
+            if (guardar)
+            {
+                PreferenciasApp.GuardarModoOscuro(oscuro);
+            }
 
             if (oscuro)
             {

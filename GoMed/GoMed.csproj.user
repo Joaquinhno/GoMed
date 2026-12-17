@@ -13,6 +13,9 @@
     <Compile Update="ComparativaFotosWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Controls\SelectorFecha.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="DetalleConsultaWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

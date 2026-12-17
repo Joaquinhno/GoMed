@@ -1,0 +1,308 @@
+﻿<UserControl x:Class="GoMed.Controls.SelectorFecha"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="RootControl">
+
+    <UserControl.Resources>
+        <!-- TextBox limpio con placeholder integrado -->
+        <Style x:Key="DateInputTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="2,0"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid VerticalAlignment="Center">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                            <TextBlock x:Name="PlaceholderText"
+                                       Text="{Binding Placeholder, ElementName=RootControl}"
+                                       Foreground="{DynamicResource PlaceholderTextBrush}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       VerticalAlignment="Center"
+                                       Margin="4,0,0,0"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="Text" Value="{x:Null}">
+                                <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botones sutiles de navegación y pie -->
+        <Style x:Key="CalendarNavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource SidebarBackgroundActiveBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBlueBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.3"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Celdas de días, meses y años (reactivas al cambio de tema) -->
+        <Style x:Key="CalendarCellButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SidebarBackgroundActiveBrush}"/>
+                </Trigger>
+                <Trigger Property="Tag" Value="Muted">
+                    <Setter Property="Foreground" Value="{DynamicResource PlaceholderTextBrush}"/>
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+                <Trigger Property="Tag" Value="Today">
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryBlueBrush}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+                <Trigger Property="Tag" Value="Selected">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryBlueBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.25"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Etiqueta de días de la semana -->
+        <Style x:Key="WeekdayHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PlaceholderTextBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- CAMPO DE ENTRADA CON EL MISMO ESTILO DE GOMED -->
+        <Border x:Name="InputContainer" Style="{StaticResource InputBorderStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="txtFecha"
+                         Grid.Column="0"
+                         Style="{StaticResource DateInputTextBoxStyle}"
+                         MaxLength="10"
+                         PreviewTextInput="TxtFecha_PreviewTextInput"
+                         PreviewKeyDown="TxtFecha_PreviewKeyDown"
+                         TextChanged="TxtFecha_TextChanged"/>
+
+                <Button x:Name="btnAbrirPopup"
+                        Grid.Column="1"
+                        Width="30" Height="28"
+                        Margin="4,0,0,0"
+                        ToolTip="Abrir calendario"
+                        Style="{StaticResource CalendarNavButtonStyle}"
+                        Padding="0"
+                        Click="BtnAbrirPopup_Click">
+                    <Path Data="M19,4H18V2H16V4H8V2H6V4H5C3.89,4 3,4.9 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z"
+                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          Stretch="Uniform"
+                          Width="14" Height="14"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- POPUP CON TARJETA NATIVA DE GOMED -->
+        <Popup x:Name="popupCalendario"
+               PlacementTarget="{Binding ElementName=InputContainer}"
+               Placement="Bottom"
+               HorizontalOffset="-10"
+               VerticalOffset="4"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade"
+               Closed="PopupCalendario_Closed">
+
+            <!-- Margin externo evita que se recorte la sombra de GoMedCardStyle -->
+            <Border Style="{StaticResource GoMedCardStyle}"
+                    Margin="10,4,10,14"
+                    Padding="14,12"
+                    Width="292">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Cabecera -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Separador -->
+                        <RowDefinition Height="216"/>
+                        <!-- Contenido fijo (evita saltos de tamaño) -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Pie -->
+                    </Grid.RowDefinitions>
+
+                    <!-- CABECERA: Flechas + Selectores de Mes y Año -->
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="30"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="btnAnterior"
+                                Grid.Column="0"
+                                Width="28" Height="28"
+                                Padding="0"
+                                Style="{StaticResource CalendarNavButtonStyle}"
+                                Click="BtnAnterior_Click">
+                            <Path Data="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Stretch="Uniform" Width="10" Height="10"/>
+                        </Button>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Button x:Name="btnMesHeader"
+                                    Style="{StaticResource CalendarNavButtonStyle}"
+                                    Content="Enero"
+                                    Click="BtnMesHeader_Click"/>
+                            <Button x:Name="btnAnioHeader"
+                                    Style="{StaticResource CalendarNavButtonStyle}"
+                                    Content="2000"
+                                    Click="BtnAnioHeader_Click"/>
+                        </StackPanel>
+
+                        <Button x:Name="btnSiguiente"
+                                Grid.Column="2"
+                                Width="28" Height="28"
+                                Padding="0"
+                                Style="{StaticResource CalendarNavButtonStyle}"
+                                Click="BtnSiguiente_Click">
+                            <Path Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Stretch="Uniform" Width="10" Height="10"/>
+                        </Button>
+                    </Grid>
+
+                    <Border Grid.Row="1" Height="1" Background="{DynamicResource BorderCardBrush}" Margin="0,0,0,8"/>
+
+                    <!-- VISTA 1: DÍAS -->
+                    <Grid x:Name="vistaDias" Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="24"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <UniformGrid Grid.Row="0" Columns="7">
+                            <TextBlock Text="Lu" Style="{StaticResource WeekdayHeaderStyle}"/>
+                            <TextBlock Text="Ma" Style="{StaticResource WeekdayHeaderStyle}"/>
+                            <TextBlock Text="Mi" Style="{StaticResource WeekdayHeaderStyle}"/>
+                            <TextBlock Text="Ju" Style="{StaticResource WeekdayHeaderStyle}"/>
+                            <TextBlock Text="Vi" Style="{StaticResource WeekdayHeaderStyle}"/>
+                            <TextBlock Text="Sá" Style="{StaticResource WeekdayHeaderStyle}"/>
+                            <TextBlock Text="Do" Style="{StaticResource WeekdayHeaderStyle}"/>
+                        </UniformGrid>
+
+                        <UniformGrid x:Name="gridDias" Grid.Row="1" Columns="7" Rows="6"/>
+                    </Grid>
+
+                    <!-- VISTA 2: MESES -->
+                    <UniformGrid x:Name="vistaMeses"
+                                 Grid.Row="2"
+                                 Columns="3" Rows="4"
+                                 Visibility="Collapsed"/>
+
+                    <!-- VISTA 3: AÑOS (Bloques de 16 años) -->
+                    <UniformGrid x:Name="vistaAnios"
+                                 Grid.Row="2"
+                                 Columns="4" Rows="4"
+                                 Visibility="Collapsed"/>
+
+                    <!-- PIE: Limpiar / Hoy -->
+                    <Grid Grid.Row="3" Margin="0,8,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Height="1" Background="{DynamicResource BorderCardBrush}" Margin="0,0,0,8"/>
+
+                        <Grid Grid.Row="1">
+                            <Button x:Name="btnLimpiar"
+                                    Content="Limpiar"
+                                    HorizontalAlignment="Left"
+                                    FontSize="12"
+                                    FontWeight="Normal"
+                                    Foreground="{DynamicResource PlaceholderTextBrush}"
+                                    Style="{StaticResource CalendarNavButtonStyle}"
+                                    Click="BtnLimpiar_Click"/>
+
+                            <Button x:Name="btnHoy"
+                                    Content="Hoy"
+                                    HorizontalAlignment="Right"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource PrimaryBlueBrush}"
+                                    Style="{StaticResource CalendarNavButtonStyle}"
+                                    Click="BtnHoy_Click"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

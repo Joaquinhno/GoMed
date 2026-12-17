@@ -3,113 +3,206 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource AppBackgroundBrush}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="40,30" MaxWidth="1100">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+    <Grid Margin="28,18,28,20" MaxWidth="1260">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-            <!-- Encabezado -->
-            <StackPanel Grid.Row="0" Margin="0,0,0,25">
-                <TextBlock Text="Generador de Recetas" Style="{StaticResource ViewTitleStyle}"/>
-                <TextBlock Text="Agregue los medicamentos y genere el PDF profesional" Style="{StaticResource ViewSubtitleStyle}"/>
-            </StackPanel>
+        <!-- ENCABEZADO COMPACTO -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Generador de Recetas" Style="{StaticResource ViewTitleStyle}"/>
+            <TextBlock Text="Agregue los medicamentos y genere el PDF profesional" Style="{StaticResource ViewSubtitleStyle}"/>
+        </StackPanel>
 
-            <StackPanel Grid.Row="1">
-                <!-- Tarjeta 1: Selección de Paciente -->
-                <Border Style="{StaticResource GoMedCardStyle}">
-                    <StackPanel>
-                        <Label Content="Paciente Destinatario" FontWeight="Bold" Margin="0,0,0,5"/>
-                        <Border Background="{DynamicResource InputBackgroundBrush}" CornerRadius="8" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="5">
-                            <ComboBox x:Name="cmbPaciente" IsEditable="True" Background="Transparent" BorderThickness="0" Height="32" DisplayMemberPath="NombreCompleto" SelectedValuePath="PacienteID"/>
+        <!-- CUERPO EN DOS COLUMNAS SIN SCROLL -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="1.15*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- COLUMNA IZQUIERDA: PACIENTE Y CARGA DE MEDICAMENTO -->
+            <Border Grid.Column="0" Style="{StaticResource GoMedCardStyle}" Margin="0" Padding="20,16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Selección de Paciente -->
+                    <StackPanel Grid.Row="0">
+                        <Label Content="Paciente Destinatario"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"
+                               Padding="0,0,0,5"/>
+                        <Border Background="{DynamicResource InputBackgroundBrush}"
+                                CornerRadius="8"
+                                BorderBrush="{DynamicResource BorderLightBrush}"
+                                BorderThickness="1"
+                                Padding="6,2">
+                            <ComboBox x:Name="cmbPaciente"
+                                      IsEditable="True"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Height="32"
+                                      VerticalContentAlignment="Center"
+                                      DisplayMemberPath="NombreCompleto"
+                                      SelectedValuePath="PacienteID"/>
                         </Border>
                     </StackPanel>
-                </Border>
 
-                <!-- Tarjeta 2: Carga de Medicamento -->
-                <Border Style="{StaticResource GoMedCardStyle}">
-                    <Grid>
+                    <Border Grid.Row="1"
+                            Height="1"
+                            Background="{DynamicResource BorderCardBrush}"
+                            Margin="0,14,0,12"
+                            Opacity="0.8"/>
+
+                    <!-- Medicamento -->
+                    <StackPanel Grid.Row="2">
+                        <Label Content="Medicamento (Genérico / Comercial)"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"
+                               Padding="0,0,0,5"/>
+                        <TextBox x:Name="txtMedicamento"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+                    </StackPanel>
+
+                    <!-- Dosis y Frecuencia -->
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <Label Content="Dosis y Frecuencia (ej: 500mg cada 8hs)"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"
+                               Padding="0,0,0,5"/>
+                        <TextBox x:Name="txtDosis"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+                    </StackPanel>
+
+                    <!-- Instrucciones Adicionales (altura adaptable) -->
+                    <Grid Grid.Row="4" Margin="0,10,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="20"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Row="0" Grid.Column="0">
-                            <Label Content="Medicamento (Genérico / Comercial)" FontWeight="Bold"/>
-                            <TextBox x:Name="txtMedicamento" Height="38" VerticalContentAlignment="Center" Padding="10,0"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="0" Grid.Column="2">
-                            <Label Content="Dosis y Frecuencia (ej: 500mg cada 8hs)" FontWeight="Bold"/>
-                            <TextBox x:Name="txtDosis" Height="38" VerticalContentAlignment="Center" Padding="10,0"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,15,0,0">
-                            <Label Content="Instrucciones Adicionales (ej: después de las comidas)" FontWeight="Bold"/>
-                            <TextBox x:Name="txtInstrucciones" Height="65" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" Padding="10,8"/>
-                        </StackPanel>
-
-                        <Button Grid.Row="2" Grid.Column="2" x:Name="btnAgregarLista" Content="+ Añadir a la Receta"
-                                Style="{StaticResource BaseButtonStyle}"
-                                Background="{DynamicResource LightBlueHover}" Foreground="{DynamicResource PrimaryBlueBrush}"
-                                BorderBrush="{DynamicResource PrimaryBlueBrush}"
-                                Margin="0,20,0,0" Click="BtnAgregarLista_Click"/>
+                        <Label Grid.Row="0"
+                               Content="Instrucciones Adicionales (ej: después de las comidas)"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"
+                               Padding="0,0,0,5"/>
+                        <TextBox Grid.Row="1"
+                                 x:Name="txtInstrucciones"
+                                 MinHeight="56"
+                                 MaxHeight="150"
+                                 VerticalAlignment="Stretch"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"
+                                 Padding="10,8"/>
                     </Grid>
-                </Border>
 
-                <!-- Tarjeta 3: Tabla Temporal de Medicamentos -->
-                <Border Style="{StaticResource GoMedCardStyle}">
-                    <StackPanel>
-                        <Label Content="Medicamentos en esta Receta" FontWeight="Bold" Margin="0,0,0,10"/>
-                        <DataGrid x:Name="dgRecetaTemporal" AutoGenerateColumns="False" CanUserAddRows="False"
-                                  Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderCardBrush}"
-                                  Foreground="{DynamicResource TextDarkBrush}" RowBackground="{DynamicResource SurfaceBrush}"
-                                  HorizontalGridLinesBrush="{DynamicResource GridLineBrush}" VerticalGridLinesBrush="{DynamicResource GridLineBrush}"
-                                  RowHeight="38" FontSize="14" Height="180">
-                            <DataGrid.Resources>
-                                <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
-                                    <Setter Property="Padding" Value="10,8"/>
-                                </Style>
-                            </DataGrid.Resources>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Medicamento" Binding="{Binding Nombre}" Width="*"/>
-                                <DataGridTextColumn Header="Dosis" Binding="{Binding Dosis}" Width="*"/>
-                                <DataGridTemplateColumn Width="80">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Content="Quitar" Background="Transparent" Foreground="#DC3545" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnQuitarMedicamento_Click"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </StackPanel>
-                </Border>
-
-                <!-- Botones Finales -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,30">
-                    <Button Content="Limpiar Todo" Style="{StaticResource CancelButtonStyle}" Margin="0,0,12,0" Click="BtnLimpiarTodo_Click"/>
-
-                    <Button x:Name="btnPrevisualizar" Content="👁 Previsualizar" Click="BtnPrevisualizar_Click"
+                    <!-- Botón Añadir -->
+                    <Button Grid.Row="5"
+                            x:Name="btnAgregarLista"
+                            Content="+ Añadir a la Receta"
                             Style="{StaticResource BaseButtonStyle}"
-                            Background="{DynamicResource LightBlueHover}" Foreground="{DynamicResource PrimaryBlueBrush}" BorderBrush="{DynamicResource PrimaryBlueBrush}"
-                            Margin="0,0,12,0"/>
+                            Background="{DynamicResource LightBlueHover}"
+                            Foreground="{DynamicResource PrimaryBlueBrush}"
+                            BorderBrush="{DynamicResource PrimaryBlueBrush}"
+                            HorizontalAlignment="Right"
+                            Margin="0,14,0,0"
+                            Click="BtnAgregarLista_Click"/>
+                </Grid>
+            </Border>
 
-                    <Button x:Name="btnGenerarPDF" Content="💾 Generar y Guardar PDF"
-                            Style="{StaticResource AccentButtonStyle}"
-                            Click="BtnGenerarPDF_Click"/>
-                </StackPanel>
-            </StackPanel>
+            <!-- COLUMNA DERECHA: TABLA DE MEDICAMENTOS -->
+            <Border Grid.Column="2" Style="{StaticResource GoMedCardStyle}" Margin="0" Padding="20,16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0"
+                           Content="Medicamentos en esta Receta"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource TextDarkBrush}"
+                           Padding="0,0,0,10"/>
+
+                    <DataGrid Grid.Row="1"
+                              x:Name="dgRecetaTemporal"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="{DynamicResource SurfaceBrush}"
+                              BorderBrush="{DynamicResource BorderCardBrush}"
+                              Foreground="{DynamicResource TextDarkBrush}"
+                              RowBackground="{DynamicResource SurfaceBrush}"
+                              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}"
+                              VerticalGridLinesBrush="{DynamicResource GridLineBrush}"
+                              RowHeight="38"
+                              FontSize="13.5">
+                        <DataGrid.Resources>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="Padding" Value="10,8"/>
+                            </Style>
+                        </DataGrid.Resources>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Medicamento" Binding="{Binding Nombre}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Dosis" Binding="{Binding Dosis}" Width="*"/>
+                            <DataGridTemplateColumn Width="72">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Quitar"
+                                                Background="Transparent"
+                                                Foreground="#DC3545"
+                                                FontWeight="SemiBold"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                Click="BtnQuitarMedicamento_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
         </Grid>
-    </ScrollViewer>
+
+        <!-- BOTONES FINALES SIEMPRE VISIBLES -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Limpiar Todo"
+                    Style="{StaticResource CancelButtonStyle}"
+                    Margin="0,0,12,0"
+                    Click="BtnLimpiarTodo_Click"/>
+
+            <Button x:Name="btnPrevisualizar"
+                    Content="👁 Previsualizar"
+                    Click="BtnPrevisualizar_Click"
+                    Style="{StaticResource BaseButtonStyle}"
+                    Background="{DynamicResource LightBlueHover}"
+                    Foreground="{DynamicResource PrimaryBlueBrush}"
+                    BorderBrush="{DynamicResource PrimaryBlueBrush}"
+                    Margin="0,0,12,0"/>
+
+            <Button x:Name="btnGenerarPDF"
+                    Content="💾 Generar y Guardar PDF"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="BtnGenerarPDF_Click"/>
+        </StackPanel>
+    </Grid>
 </UserControl>
