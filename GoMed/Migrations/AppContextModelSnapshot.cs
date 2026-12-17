@@ -32,8 +32,15 @@ namespace GoMed.Migrations
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("FechaPago")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("MedicoID")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("MetodoPago")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Motivo")
                         .HasMaxLength(250)
@@ -44,6 +51,12 @@ namespace GoMed.Migrations
 
                     b.Property<int>("PacienteID")
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Pagada")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("CitaID");
 
@@ -193,6 +206,9 @@ namespace GoMed.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TelefonoConsultorio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorConsultaDefecto")
                         .HasColumnType("TEXT");
 
                     b.HasKey("MedicoID");

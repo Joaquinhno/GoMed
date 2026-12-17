@@ -1,0 +1,154 @@
+﻿<UserControl x:Class="GoMed.ContaduriaWindow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:GoMed.Controls"
+             Background="{DynamicResource AppBackgroundBrush}">
+
+    <Grid Margin="24,16,24,20" MaxWidth="1400">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- BARRA DE FILTROS DE PERÍODO -->
+        <Border Grid.Row="0" Style="{StaticResource GoMedCardStyle}" Padding="18,14" Margin="0,0,0,16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="btnHoy" Content="Hoy" Style="{StaticResource CancelButtonStyle}" Padding="12,7" Margin="0,0,6,0" Click="BtnHoy_Click"/>
+                    <Button x:Name="btnSemana" Content="Semana" Style="{StaticResource CancelButtonStyle}" Padding="12,7" Margin="0,0,6,0" Click="BtnSemana_Click"/>
+                    <Button x:Name="btnMes" Content="Mes actual" Style="{StaticResource AccentButtonStyle}" Padding="12,7" Margin="0,0,6,0" Click="BtnMes_Click"/>
+                    <Button x:Name="btnAnio" Content="Año" Style="{StaticResource CancelButtonStyle}" Padding="12,7" Click="BtnAnio_Click"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Desde:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="10,0,6,0"/>
+                    <controls:SelectorFecha x:Name="dpDesde" Width="140"/>
+                    <TextBlock Text="Hasta:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="12,0,6,0"/>
+                    <controls:SelectorFecha x:Name="dpHasta" Width="140"/>
+                    <Button Content="Aplicar" Style="{StaticResource AccentButtonStyle}" Padding="14,7" Margin="12,0,0,0" Click="BtnFiltrar_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- TARJETAS KPI -->
+        <UniformGrid Grid.Row="1" Columns="4" Margin="-8,0,-8,16">
+            <Border Style="{StaticResource GoMedCardStyle}" Padding="20,16" Margin="8,0">
+                <StackPanel>
+                    <TextBlock Text="TOTAL COBRADO" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="lblTotalCobrado" Text="$0" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Margin="0,6,0,2"/>
+                    <TextBlock x:Name="lblCantCobradas" Text="0 citas cobradas" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource GoMedCardStyle}" Padding="20,16" Margin="8,0">
+                <StackPanel>
+                    <TextBlock Text="PENDIENTE DE COBRO" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="lblTotalPendiente" Text="$0" FontSize="26" FontWeight="Bold" Foreground="#E67E22" Margin="0,6,0,2"/>
+                    <TextBlock x:Name="lblCantPendientes" Text="0 citas pendientes" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource GoMedCardStyle}" Padding="20,16" Margin="8,0">
+                <StackPanel>
+                    <TextBlock Text="CITAS DEL PERÍODO" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="lblTotalCitas" Text="0" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource PrimaryBlueBrush}" Margin="0,6,0,2"/>
+                    <TextBlock x:Name="lblCitasAtendidas" Text="0 atendidas" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource GoMedCardStyle}" Padding="20,16" Margin="8,0">
+                <StackPanel>
+                    <TextBlock Text="VALOR PROMEDIO" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="lblTicketPromedio" Text="$0" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,6,0,2"/>
+                    <TextBlock Text="Por cita cobrada" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- DESGLOSE POR MÉTODO DE PAGO -->
+        <Border Grid.Row="2" Style="{StaticResource GoMedCardStyle}" Padding="18,12" Margin="0,0,0,16">
+            <DockPanel>
+                <TextBlock Text="POR MÉTODO DE PAGO:" FontSize="12" FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryBlueBrush}"
+                           VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <ItemsControl x:Name="icMetodosPago">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SurfaceAltBrush}"
+                                    BorderBrush="{DynamicResource BorderCardBrush}"
+                                    BorderThickness="1" CornerRadius="8"
+                                    Padding="12,6" Margin="0,0,10,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Metodo}" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}"/>
+                                    <TextBlock Text=": " Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding TotalTexto}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- TABLA DE MOVIMIENTOS -->
+        <Border Grid.Row="3" Style="{StaticResource GoMedCardStyle}" Padding="20,16" Margin="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Detalle de Citas y Facturación"
+                           FontSize="16" FontWeight="Bold"
+                           Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,12"/>
+
+                <DataGrid Grid.Row="1" x:Name="dgMovimientos"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserAddRows="False" SelectionMode="Single"
+                          Background="{DynamicResource SurfaceBrush}"
+                          BorderBrush="{DynamicResource BorderCardBrush}"
+                          Foreground="{DynamicResource TextDarkBrush}"
+                          RowBackground="{DynamicResource SurfaceBrush}"
+                          HorizontalGridLinesBrush="{DynamicResource GridLineBrush}"
+                          VerticalGridLinesBrush="{DynamicResource GridLineBrush}"
+                          RowHeight="40" FontSize="13.5">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="Padding" Value="10,8"/>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Fecha y Hora" Binding="{Binding FechaTexto}" Width="140"/>
+                        <DataGridTextColumn Header="Paciente" Binding="{Binding Paciente}" Width="1.4*"/>
+                        <DataGridTextColumn Header="Motivo" Binding="{Binding Motivo}" Width="1.2*"/>
+                        <DataGridTextColumn Header="Estado Cita" Binding="{Binding EstadoCita}" Width="110"/>
+                        <DataGridTextColumn Header="Método Pago" Binding="{Binding MetodoPago}" Width="120"/>
+                        <DataGridTextColumn Header="Valor" Binding="{Binding ValorTexto}" Width="110"/>
+                        <DataGridTextColumn Header="Pago" Binding="{Binding EstadoPago}" Width="100"/>
+                        <DataGridTemplateColumn Header="Acción" Width="115">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding TextoAccion}"
+                                            Style="{StaticResource GridActionBtnStyle}"
+                                            Background="{Binding ColorAccion}"
+                                            Tag="{Binding CitaID}"
+                                            Click="BtnTogglePago_Click"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -3,7 +3,84 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource AppBackgroundBrush}">
 
-    <Grid Margin="40,30">
+    <UserControl.Resources>
+        <!-- Estilo de texto base para celdas -->
+        <Style x:Key="CellTextStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <!-- Estilo en negrita para la columna DNI -->
+        <Style x:Key="CellTextBoldStyle" TargetType="TextBlock" BasedOn="{StaticResource CellTextStyle}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Íconos vectoriales de las cabeceras de tabla -->
+        <Style x:Key="ColumnHeaderIconStyle" TargetType="Path">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="1.7"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+
+        <!-- Botón cuadrado de paginación (<, >, números inactivos) -->
+        <Style x:Key="PaginationButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderCardBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarBackgroundHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botón de página activa (azul) -->
+        <Style x:Key="PaginationButtonActiveStyle" TargetType="Button" BasedOn="{StaticResource PaginationButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBlueBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Estilo para botones inferiores con ícono vectorial -->
+        <Style x:Key="ActionIconPathStyle" TargetType="Path">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <Setter Property="StrokeThickness" Value="1.8"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,18,24,20" MaxWidth="1400">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -11,108 +88,475 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 1. Encabezado + Botón Nuevo Paciente -->
-        <Grid Grid.Row="0" Margin="0,0,0,20">
-            <StackPanel HorizontalAlignment="Left">
-                <TextBlock Text="Listado de Pacientes" Style="{StaticResource ViewTitleStyle}"/>
-                <TextBlock Text="Busque, edite o consulte la ficha clínica de sus pacientes registrados" Style="{StaticResource ViewSubtitleStyle}"/>
-            </StackPanel>
+        <!-- 1. TARJETA DE ENCABEZADO -->
+        <Border Grid.Row="0" Style="{StaticResource GoMedCardStyle}" Padding="22,16" Margin="0,0,0,14" CornerRadius="14">
+            <DockPanel LastChildFill="True">
+                <!-- Botón Nuevo Paciente -->
+                <Button DockPanel.Dock="Right"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Padding="18,10"
+                        VerticalAlignment="Center"
+                        Click="BtnNuevoPaciente_Click">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M12,5 V19 M5,12 H19"
+                                      Stroke="White" StrokeThickness="2.4"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="Nuevo Paciente" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
 
-            <Button Content="➕ Nuevo Paciente" HorizontalAlignment="Right" VerticalAlignment="Center"
-                    Style="{StaticResource AccentButtonStyle}" Click="BtnNuevoPaciente_Click"/>
-        </Grid>
+                <!-- Insignia de ícono + Títulos -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="48" Height="48"
+                            CornerRadius="12"
+                            Background="{DynamicResource SidebarBackgroundActiveBrush}"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center">
+                        <Viewbox Width="24" Height="24">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M16,21 V19 A4,4 0 0,0 12,15 H6 A4,4 0 0,0 2,19 V21 M9,3 A4,4 0 1,0 9,11 A4,4 0 1,0 9,3 Z M22,21 V19 A4,4 0 0,0 19,15.13 M16,3.13 A4,4 0 0,1 16,10.87"
+                                      Fill="Transparent"
+                                      Stroke="{DynamicResource PrimaryBlueBrush}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
 
-        <!-- 2. Buscador -->
-        <Border Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}" CornerRadius="10" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Margin="0,0,0,20">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Listado de Pacientes"
+                                   FontSize="22" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextDarkBrush}"/>
+                        <TextBlock Text="Busque, edite o consulte la ficha clínica de sus pacientes registrados"
+                                   FontSize="13.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. BARRA UNIFICADA DE BÚSQUEDA Y FILTRO -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderCardBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Height="48"
+                Margin="0,0,0,14">
             <Grid>
-                <TextBox x:Name="txtBusqueda" Height="45" VerticalContentAlignment="Center"
-                         Padding="40,0,15,0" FontSize="15" BorderThickness="0" Background="Transparent"
-                         Tag="Ingrese DNI o Nombre..."
-                         TextChanged="TxtBusqueda_TextChanged"/>
-                <TextBlock IsHitTestVisible="False" Text="🔍   Buscar por DNI, Nombre o Apellido..."
-                           VerticalAlignment="Center" HorizontalAlignment="Left" Margin="15,0,0,0"
-                           Foreground="{DynamicResource PlaceholderTextBrush}" FontSize="15">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Text, ElementName=txtBusqueda}" Value="">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="190"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Buscador con lupa vectorial -->
+                <Grid Grid.Column="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Viewbox Grid.Column="0" Width="17" Height="17" Margin="16,0,6,0" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M11,3 A8,8 0 1,0 11,19 A8,8 0 1,0 11,3 Z M21,21 L16.65,16.65"
+                                  Fill="Transparent"
+                                  Stroke="{DynamicResource TextSecondaryBrush}"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"/>
+                        </Canvas>
+                    </Viewbox>
+
+                    <Grid Grid.Column="1">
+                        <TextBox x:Name="txtBusqueda"
+                                 VerticalAlignment="Center"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="6,0,10,0"
+                                 FontSize="14"
+                                 TextChanged="TxtBusqueda_TextChanged"/>
+
+                        <TextBlock IsHitTestVisible="False"
+                                   Text="Buscar por DNI, Nombre o Apellido..."
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0"
+                                   Foreground="{DynamicResource PlaceholderTextBrush}"
+                                   FontSize="14">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtBusqueda}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <!-- Botón rápido para limpiar búsqueda -->
+                    <Button x:Name="btnLimpiarBusqueda"
+                            Grid.Column="2"
+                            Content="✕"
+                            Width="28" Height="28"
+                            Margin="0,0,8,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            FontSize="12"
+                            Cursor="Hand"
+                            Visibility="Collapsed"
+                            ToolTip="Limpiar búsqueda"
+                            Click="BtnLimpiarBusqueda_Click"/>
+                </Grid>
+
+                <!-- Divisor vertical -->
+                <Border Grid.Column="1" Width="1" Height="24" Background="{DynamicResource BorderCardBrush}" VerticalAlignment="Center"/>
+
+                <!-- Selector de filtro con ícono de embudo -->
+                <Grid Grid.Column="2" Margin="10,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Viewbox Grid.Column="0" Width="15" Height="15" Margin="4,0,4,0" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M3,4 H21 L14,12.5 V19 L10,21 V12.5 Z"
+                                  Fill="Transparent"
+                                  Stroke="{DynamicResource TextSecondaryBrush}"
+                                  StrokeThickness="1.9"
+                                  StrokeLineJoin="Round"/>
+                        </Canvas>
+                    </Viewbox>
+
+                    <ComboBox x:Name="cmbFiltro"
+                              Grid.Column="1"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Height="42"
+                              SelectedIndex="0"
+                              SelectionChanged="CmbFiltro_SelectionChanged">
+                        <ComboBoxItem Content="Todos"/>
+                        <ComboBoxItem Content="Con teléfono"/>
+                        <ComboBoxItem Content="Sin teléfono"/>
+                        <ComboBoxItem Content="Masculino"/>
+                        <ComboBoxItem Content="Femenino"/>
+                    </ComboBox>
+                </Grid>
             </Grid>
         </Border>
 
-        <!-- 3. Tabla de Pacientes en Tarjeta -->
-        <Border Grid.Row="2" Style="{StaticResource GoMedCardStyle}" Padding="10" Margin="0">
-            <DataGrid x:Name="dgPacientes" AutoGenerateColumns="False"
-                      IsReadOnly="True" Background="Transparent" BorderThickness="0"
-                      RowHeight="44" FontSize="14" SelectionMode="Single"
-                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                      HorizontalGridLinesBrush="{DynamicResource GridLineBrush}"
-                      Foreground="{DynamicResource TextDarkBrush}">
-                <DataGrid.Resources>
-                    <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="Transparent"/>
-                        <Setter Property="FontWeight" Value="Bold"/>
-                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
-                        <Setter Property="Padding" Value="15,0,0,12"/>
-                        <Setter Property="FontSize" Value="12"/>
-                    </Style>
-                    <Style TargetType="DataGridRow">
-                        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                    <Style TargetType="DataGridCell">
-                        <Setter Property="BorderThickness" Value="0"/>
-                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-                        <Setter Property="Padding" Value="15,0"/>
-                        <Setter Property="VerticalContentAlignment" Value="Center"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </DataGrid.Resources>
+        <!-- 3. TARJETA DE TABLA + PIE DE PAGINACIÓN -->
+        <Border Grid.Row="2" Style="{StaticResource GoMedCardStyle}" Padding="1" Margin="0" CornerRadius="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="DNI" Binding="{Binding Dni}" Width="140"/>
-                    <DataGridTextColumn Header="NOMBRE" Binding="{Binding Nombre}" Width="*"/>
-                    <DataGridTextColumn Header="APELLIDO" Binding="{Binding Apellido}" Width="*"/>
-                    <DataGridTextColumn Header="TELÉFONO" Binding="{Binding Telefono}" Width="150"/>
-                    <DataGridTextColumn Header="F. NACIMIENTO" Binding="{Binding FechaNacimiento, StringFormat=\{0:dd/MM/yyyy\}}" Width="150"/>
-                </DataGrid.Columns>
-            </DataGrid>
+                <!-- Tabla de pacientes -->
+                <DataGrid x:Name="dgPacientes"
+                          Grid.Row="0"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserResizeRows="False"
+                          CanUserReorderColumns="False"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          RowHeight="50"
+                          FontSize="14"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Disabled"
+                          HorizontalGridLinesBrush="{DynamicResource GridLineBrush}"
+                          Foreground="{DynamicResource TextDarkBrush}"
+                          SizeChanged="DgPacientes_SizeChanged"
+                          Sorting="DgPacientes_Sorting"
+                          MouseDoubleClick="DgPacientes_MouseDoubleClick">
+
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderCardBrush}"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            <Setter Property="Height" Value="46"/>
+                            <Setter Property="Padding" Value="18,0,12,0"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridColumnHeader">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Padding" Value="18,0,12,0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.Resources>
+
+                    <DataGrid.Columns>
+                        <!-- COLUMNA 1: DNI -->
+                        <DataGridTextColumn Binding="{Binding Dni}" SortMemberPath="Dni" Width="170"
+                                            ElementStyle="{StaticResource CellTextBoldStyle}">
+                            <DataGridTextColumn.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,7,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource ColumnHeaderIconStyle}"
+                                                  Data="M3,5 H21 A2,2 0 0,1 23,7 V17 A2,2 0 0,1 21,19 H3 A2,2 0 0,1 1,17 V7 A2,2 0 0,1 3,5 Z M6,10 H10 M6,14 H10 M14,10 H18 M14,14 H17"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="DNI" VerticalAlignment="Center"/>
+                                    <TextBlock Text=" ⇅" Foreground="{DynamicResource PlaceholderTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="3,0,0,0"/>
+                                </StackPanel>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+
+                        <!-- COLUMNA 2: NOMBRE -->
+                        <DataGridTextColumn Binding="{Binding Nombre}" SortMemberPath="Nombre" Width="1.25*"
+                                            ElementStyle="{StaticResource CellTextStyle}">
+                            <DataGridTextColumn.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,7,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource ColumnHeaderIconStyle}"
+                                                  Data="M20,21 V19 A4,4 0 0,0 16,15 H8 A4,4 0 0,0 4,19 V21 M12,3 A4,4 0 1,0 12,11 A4,4 0 1,0 12,3 Z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="NOMBRE" VerticalAlignment="Center"/>
+                                    <TextBlock Text=" ⇅" Foreground="{DynamicResource PlaceholderTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="3,0,0,0"/>
+                                </StackPanel>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+
+                        <!-- COLUMNA 3: APELLIDO -->
+                        <DataGridTextColumn Binding="{Binding Apellido}" SortMemberPath="Apellido" Width="1.25*"
+                                            ElementStyle="{StaticResource CellTextStyle}">
+                            <DataGridTextColumn.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,7,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource ColumnHeaderIconStyle}"
+                                                  Data="M20,21 V19 A4,4 0 0,0 16,15 H8 A4,4 0 0,0 4,19 V21 M12,3 A4,4 0 1,0 12,11 A4,4 0 1,0 12,3 Z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="APELLIDO" VerticalAlignment="Center"/>
+                                    <TextBlock Text=" ⇅" Foreground="{DynamicResource PlaceholderTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="3,0,0,0"/>
+                                </StackPanel>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+
+                        <!-- COLUMNA 4: TELÉFONO (muestra '-' si está vacío) -->
+                        <DataGridTemplateColumn SortMemberPath="Telefono" Width="1.1*">
+                            <DataGridTemplateColumn.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,7,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource ColumnHeaderIconStyle}"
+                                                  Data="M22,16.92 V19.92 A2,2 0 0,1 19.82,21.92 A19.79,19.79 0 0,1 11.19,18.85 A19.5,19.5 0 0,1 5.19,12.85 A19.79,19.79 0 0,1 2.12,4.18 A2,2 0 0,1 4.11,2 H7.11 A2,2 0 0,1 9.11,3.72 C9.24,4.68 9.47,5.62 9.81,6.53 A2,2 0 0,1 9.36,8.64 L8.09,9.91 A16,16 0 0,0 14.09,15.91 L15.36,14.64 A2,2 0 0,1 17.47,14.19 C18.38,14.53 19.32,14.76 20.28,14.89 A2,2 0 0,1 22,16.92 Z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="TELÉFONO" VerticalAlignment="Center"/>
+                                    <TextBlock Text=" ⇅" Foreground="{DynamicResource PlaceholderTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="3,0,0,0"/>
+                                </StackPanel>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock VerticalAlignment="Center" FontSize="14">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding Telefono}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Telefono}" Value="">
+                                                        <Setter Property="Text" Value="-"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Telefono}" Value="{x:Null}">
+                                                        <Setter Property="Text" Value="-"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- COLUMNA 5: F. NACIMIENTO -->
+                        <DataGridTextColumn Binding="{Binding FechaNacimiento, StringFormat=\{0:dd/MM/yyyy\}}"
+                                            SortMemberPath="FechaNacimiento" Width="175"
+                                            ElementStyle="{StaticResource CellTextStyle}">
+                            <DataGridTextColumn.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,7,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource ColumnHeaderIconStyle}"
+                                                  Data="M5,4 H19 A2,2 0 0,1 21,6 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V6 A2,2 0 0,1 5,4 Z M8,2 V6 M16,2 V6 M3,10 H21"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="F. NACIMIENTO" VerticalAlignment="Center"/>
+                                    <TextBlock Text=" ⇅" Foreground="{DynamicResource PlaceholderTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="3,0,0,0"/>
+                                </StackPanel>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Estado vacío sobre la tabla -->
+                <StackPanel x:Name="panelSinResultados"
+                            Grid.Row="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False">
+                    <TextBlock Text="No se encontraron pacientes"
+                               FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Probá ajustando el texto de búsqueda o el filtro seleccionado."
+                               FontSize="12.5"
+                               Foreground="{DynamicResource PlaceholderTextBrush}"
+                               Margin="0,4,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Pie de tabla: contador + paginación -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderCardBrush}"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,13,13"
+                        Padding="20,11">
+                    <DockPanel LastChildFill="False">
+                        <TextBlock x:Name="lblContadorPaginacion"
+                                   DockPanel.Dock="Left"
+                                   Text="Mostrando 0 de 0 pacientes"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="btnPaginaAnterior"
+                                    Content="‹"
+                                    Style="{StaticResource PaginationButtonStyle}"
+                                    Click="BtnPaginaAnterior_Click"
+                                    ToolTip="Página anterior"/>
+
+                            <StackPanel x:Name="pnlNumerosPagina" Orientation="Horizontal"/>
+
+                            <Button x:Name="btnPaginaSiguiente"
+                                    Content="›"
+                                    Style="{StaticResource PaginationButtonStyle}"
+                                    Click="BtnPaginaSiguiente_Click"
+                                    ToolTip="Página siguiente"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <!-- 4. Barra de Acciones Inferior -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-            <Button Content="✏️ Editar Paciente"
-                    Style="{StaticResource BaseButtonStyle}"
+        <!-- 4. BARRA DE ACCIONES INFERIOR -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Style="{StaticResource BaseButtonStyle}"
                     Background="#FFC107" BorderBrush="#FFC107" Foreground="#1E293B"
-                    Click="BtnEditar_Click" Margin="0,0,10,0"/>
+                    Click="BtnEditar_Click" Margin="0,0,10,0">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Style="{StaticResource ActionIconPathStyle}"
+                                  Data="M12,20 H21 M16.5,3.5 A2.12,2.12 0 0,1 19.5,6.5 L7,19 L3,20 L4,16 Z"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Editar Paciente" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
 
-            <Button Content="🗑️ Eliminar"
-                    Style="{StaticResource BaseButtonStyle}"
-                    Background="#DC3545" BorderBrush="#DC3545" Foreground="White"
-                    Click="BtnEliminar_Click" Margin="0,0,10,0"/>
+            <Button Style="{StaticResource BaseButtonStyle}"
+                    Background="{DynamicResource DangerBrush}" BorderBrush="{DynamicResource DangerBrush}" Foreground="White"
+                    Click="BtnEliminar_Click" Margin="0,0,10,0">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Style="{StaticResource ActionIconPathStyle}"
+                                  Data="M3,6 H21 M8,6 V4 A2,2 0 0,1 10,2 H14 A2,2 0 0,1 16,4 V6 M19,6 L18,20 A2,2 0 0,1 16,22 H8 A2,2 0 0,1 6,20 L5,6 M10,11 V17 M14,11 V17"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Eliminar" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
 
-            <Button Content="📋 Ver Ficha Detallada"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Click="BtnVerFicha_Click"/>
+            <Button Style="{StaticResource AccentButtonStyle}"
+                    Click="BtnVerFicha_Click">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Style="{StaticResource ActionIconPathStyle}"
+                                  Data="M9,5 H7 A2,2 0 0,0 5,7 V19 A2,2 0 0,0 7,21 H17 A2,2 0 0,0 19,19 V7 A2,2 0 0,0 17,5 H15 M9,3 H15 A1,1 0 0,1 16,4 V6 A1,1 0 0,1 15,7 H9 A1,1 0 0,1 8,6 V4 A1,1 0 0,1 9,3 Z M9,12 H15 M9,16 H13"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Ver Ficha Detallada" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </StackPanel>
     </Grid>
 </UserControl>

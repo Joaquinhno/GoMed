@@ -4,6 +4,9 @@
     <_LastSelectedProfileId>C:\Users\DELL\source\repos\GoMed\GoMed\Properties\PublishProfiles\FolderProfile.pubxml</_LastSelectedProfileId>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Update="AgendaCitasWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="CargarConsultaWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -14,6 +17,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="ConfiguracionWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="ContaduriaWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Controls\SelectorFecha.xaml.cs">

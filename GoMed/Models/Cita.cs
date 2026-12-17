@@ -25,6 +25,15 @@ namespace GoMed.Models
 
         public string? Notas { get; set; }
 
+        // --- DATOS CONTABLES ---
+        public decimal Valor { get; set; } = 0;
+
+        public bool Pagada { get; set; } = false;
+
+        [MaxLength(50)]
+        public string? MetodoPago { get; set; } // Efectivo, Transferencia, Débito, Crédito, Obra Social
+
+        public DateTime? FechaPago { get; set; }
 
         // --- RELACIONES ---
 

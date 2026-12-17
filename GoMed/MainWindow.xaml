@@ -25,7 +25,8 @@
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
-            <Setter Property="Margin" Value="22,14,0,5"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="22,6,0,5"/>
         </Style>
 
         <!-- Estilo unificado para los trazos de íconos outline del sidebar -->
@@ -71,8 +72,10 @@
             <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Margin" Value="12,1.5"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="MaxHeight" Value="50"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="12,2"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -251,18 +254,18 @@
                     <!-- LOGOTIPO GOMED + SEPARADOR -->
                     <StackPanel DockPanel.Dock="Top">
                         <Image Source="pack://application:,,,/Assets/logo.ico"
-                               Height="70"
+                               Height="64"
                                MaxWidth="190"
                                HorizontalAlignment="Center"
                                Stretch="Uniform"
-                               Margin="20,16,20,14"
+                               Margin="20,14,20,12"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
 
-                        <Border Height="1" Background="{DynamicResource BorderCardBrush}" Margin="20,0,20,8" Opacity="0.7"/>
+                        <Border Height="1" Background="{DynamicResource BorderCardBrush}" Margin="20,0,20,6" Opacity="0.7"/>
                     </StackPanel>
 
                     <!-- PIE DEL SIDEBAR -->
-                    <StackPanel DockPanel.Dock="Bottom" Margin="16,8,20,14">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="16,8,20,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -301,13 +304,44 @@
                         </Grid>
                     </StackPanel>
 
-                    <!-- MENÚ DE NAVEGACIÓN PERSISTENTE -->
+                    <!-- MENÚ DE NAVEGACIÓN PROPORCIONAL -->
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0">
-                        <StackPanel Margin="0,2,0,10">
+                        <Grid MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="4"/>
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 1: Inicio -->
+                                <RowDefinition Height="0.65*" MinHeight="28"/>
+                                <!-- 2: GESTIÓN -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 3: Agenda de Citas -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 4: Contaduría -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 5: Listado de Pacientes -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 6: Agregar Paciente -->
+                                <RowDefinition Height="0.65*" MinHeight="28"/>
+                                <!-- 7: CLÍNICA -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 8: Ficha Clínica -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 9: Revisión de Ficha -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 10: Nueva Consulta -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 11: Historial de Consultas -->
+                                <RowDefinition Height="0.65*" MinHeight="28"/>
+                                <!-- 12: HERRAMIENTAS -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 13: Comparativa de Fotos -->
+                                <RowDefinition Height="*" MinHeight="38"/>
+                                <!-- 14: Receta Médica -->
+                                <RowDefinition Height="6"/>
+                            </Grid.RowDefinitions>
 
                             <!-- INICIO -->
-                            <TextBlock Text="INICIO" Style="{StaticResource SidebarCategoryStyle}" Margin="22,6,0,5"/>
-                            <Button x:Name="btnNavInicio" Style="{StaticResource SidebarButtonActiveStyle}" Click="BtnNavInicio_Click">
+                            <Button x:Name="btnNavInicio" Grid.Row="1" Style="{StaticResource SidebarButtonActiveStyle}" Click="BtnNavInicio_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -319,9 +353,34 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- PACIENTES -->
-                            <TextBlock Text="PACIENTES" Style="{StaticResource SidebarCategoryStyle}"/>
-                            <Button x:Name="btnNavPacientes" Style="{StaticResource SidebarButtonStyle}" Click="BtnVisualizarPacientes_Click">
+                            <!-- GESTIÓN -->
+                            <TextBlock Grid.Row="2" Text="GESTIÓN" Style="{StaticResource SidebarCategoryStyle}"/>
+
+                            <Button x:Name="btnNavCitas" Grid.Row="3" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgendaCitas_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource SidebarIconPathStyle}"
+                                                  Data="M5,4 H19 A2,2 0 0,1 21,6 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V6 A2,2 0 0,1 5,4 Z M8,2 V6 M16,2 V6 M3,10 H21 M8,14 H10 M14,14 H16 M8,18 H10 M14,18 H16"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Agenda de Citas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="btnNavContaduria" Grid.Row="4" Style="{StaticResource SidebarButtonStyle}" Click="BtnContaduria_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource SidebarIconPathStyle}"
+                                                  Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z M12,6 V18 M14.8,9.2 C14.8,7.9 13.6,7.2 12,7.2 C10.4,7.2 9.2,8 9.2,9.4 C9.2,10.8 10.5,11.4 12,12 C13.5,12.6 14.8,13.2 14.8,14.6 C14.8,16 13.6,16.8 12,16.8 C10.4,16.8 9.2,16.1 9.2,14.8"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Contaduría" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="btnNavPacientes" Grid.Row="5" Style="{StaticResource SidebarButtonStyle}" Click="BtnVisualizarPacientes_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -333,7 +392,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button x:Name="btnNavNuevoPaciente" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarPaciente_Click">
+                            <Button x:Name="btnNavNuevoPaciente" Grid.Row="6" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarPaciente_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -345,9 +404,10 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- HISTORIA CLÍNICA -->
-                            <TextBlock Text="HISTORIA CLÍNICA" Style="{StaticResource SidebarCategoryStyle}"/>
-                            <Button x:Name="btnNavFichaEditar" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarFicha_Click">
+                            <!-- CLÍNICA -->
+                            <TextBlock Grid.Row="7" Text="CLÍNICA" Style="{StaticResource SidebarCategoryStyle}"/>
+
+                            <Button x:Name="btnNavFichaEditar" Grid.Row="8" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarFicha_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -359,7 +419,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button x:Name="btnNavFichaVer" Style="{StaticResource SidebarButtonStyle}" Click="BtnRevisionFicha_Click">
+                            <Button x:Name="btnNavFichaVer" Grid.Row="9" Style="{StaticResource SidebarButtonStyle}" Click="BtnRevisionFicha_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -371,9 +431,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- CONSULTAS -->
-                            <TextBlock Text="CONSULTAS" Style="{StaticResource SidebarCategoryStyle}"/>
-                            <Button x:Name="btnNavNuevaConsulta" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarConsulta_Click">
+                            <Button x:Name="btnNavNuevaConsulta" Grid.Row="10" Style="{StaticResource SidebarButtonStyle}" Click="BtnAgregarConsulta_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -385,7 +443,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button x:Name="btnNavConsultas" Style="{StaticResource SidebarButtonStyle}" Click="BtnVisualizarConsultas_Click">
+                            <Button x:Name="btnNavConsultas" Grid.Row="11" Style="{StaticResource SidebarButtonStyle}" Click="BtnVisualizarConsultas_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -397,9 +455,10 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- SEGUIMIENTO -->
-                            <TextBlock Text="SEGUIMIENTO" Style="{StaticResource SidebarCategoryStyle}"/>
-                            <Button x:Name="btnNavComparativa" Style="{StaticResource SidebarButtonStyle}" Click="BtnComparativaFotos_Click">
+                            <!-- HERRAMIENTAS -->
+                            <TextBlock Grid.Row="12" Text="HERRAMIENTAS" Style="{StaticResource SidebarCategoryStyle}"/>
+
+                            <Button x:Name="btnNavComparativa" Grid.Row="13" Style="{StaticResource SidebarButtonStyle}" Click="BtnComparativaFotos_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -411,9 +470,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- PRESCRIPCIONES -->
-                            <TextBlock Text="PRESCRIPCIONES" Style="{StaticResource SidebarCategoryStyle}"/>
-                            <Button x:Name="btnNavRecetas" Style="{StaticResource SidebarButtonStyle}" Click="BtnAbrirRecetas_Click">
+                            <Button x:Name="btnNavRecetas" Grid.Row="14" Style="{StaticResource SidebarButtonStyle}" Click="BtnAbrirRecetas_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Viewbox Style="{StaticResource SidebarIconViewboxStyle}">
                                         <Canvas Width="24" Height="24">
@@ -424,8 +481,7 @@
                                     <TextBlock Text="Receta Médica" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-
-                        </StackPanel>
+                        </Grid>
                     </ScrollViewer>
                 </DockPanel>
             </Grid>
@@ -587,7 +643,7 @@
                         <TextBlock Text="Seleccione un módulo para comenzar a trabajar" FontSize="15"
                                    Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
-                        <UniformGrid x:Name="MenuPrincipal" Columns="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <UniformGrid x:Name="MenuPrincipal" Columns="3" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <!-- TARJETA PACIENTES -->
                             <Button Style="{StaticResource DashboardButtonStyle}" Click="BtnPacientes_Click">
                                 <StackPanel VerticalAlignment="Center">
@@ -641,6 +697,34 @@
                                     </Viewbox>
                                     <TextBlock Text="Receta Médica" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextDarkBrush}"/>
                                     <TextBlock Text="Emitir prescripciones en PDF" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- TARJETA AGENDA DE CITAS -->
+                            <Button Style="{StaticResource DashboardButtonStyle}" Click="BtnAgendaCitas_Click">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Viewbox Width="44" Height="44" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource DashboardIconPathStyle}"
+                                                  Data="M5,4 H19 A2,2 0 0,1 21,6 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V6 A2,2 0 0,1 5,4 Z M8,2 V6 M16,2 V6 M3,10 H21 M8,14 H10 M14,14 H16 M8,18 H10 M14,18 H16"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Agenda de Citas" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextDarkBrush}"/>
+                                    <TextBlock Text="Calendario y planificación de turnos" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- TARJETA CONTADURÍA -->
+                            <Button Style="{StaticResource DashboardButtonStyle}" Click="BtnContaduria_Click">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Viewbox Width="44" Height="44" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Style="{StaticResource DashboardIconPathStyle}"
+                                                  Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z M12,6 V18 M14.8,9.2 C14.8,7.9 13.6,7.2 12,7.2 C10.4,7.2 9.2,8 9.2,9.4 C9.2,10.8 10.5,11.4 12,12 C13.5,12.6 14.8,13.2 14.8,14.6 C14.8,16 13.6,16.8 12,16.8 C10.4,16.8 9.2,16.1 9.2,14.8"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Contaduría" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextDarkBrush}"/>
+                                    <TextBlock Text="Honorarios, cobros y facturación" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Button>
                         </UniformGrid>

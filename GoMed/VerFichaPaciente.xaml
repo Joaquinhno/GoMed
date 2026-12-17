@@ -3,90 +3,257 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource AppBackgroundBrush}">
 
-    <Grid Margin="40,25">
+    <UserControl.Resources>
+        <!-- Ícono vectorial para las tarjetas de historia clínica -->
+        <Style x:Key="CardIconPathStyle" TargetType="Path">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="{DynamicResource PrimaryBlueBrush}"/>
+            <Setter Property="StrokeThickness" Value="1.8"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+
+        <!-- Insignia redondeada para cada tarjeta -->
+        <Style x:Key="CardIconBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="{DynamicResource SidebarBackgroundActiveBrush}"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Título de cada cuadrante -->
+        <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Contenedor interno de lectura -->
+        <Style x:Key="ReadContentBoxStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderCardBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,18,24,20" MaxWidth="1400">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Barra de búsqueda superior -->
-        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" BorderBrush="{DynamicResource BorderCardBrush}" BorderThickness="1" Padding="18,10" Margin="0,0,0,20">
+        <!-- 1. TARJETA SUPERIOR: PACIENTE ACTIVO + BUSCADOR -->
+        <Border Grid.Row="0" Style="{StaticResource GoMedCardStyle}" Padding="22,16" Margin="0,0,0,16" CornerRadius="14">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="380"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="🔍   Buscar Paciente:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                <ComboBox Grid.Column="1" x:Name="cmbPaciente"
-                          Background="Transparent" BorderThickness="0"
-                          IsEditable="True"
-                          DisplayMemberPath="NombreCompleto"
-                          SelectedValuePath="PacienteID"
-                          SelectionChanged="CmbPaciente_SelectionChanged"
-                          VerticalContentAlignment="Center"/>
+
+                <!-- Izquierda: Insignia + Nombre y DNI -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="50" Height="50"
+                            CornerRadius="12"
+                            Background="{DynamicResource SidebarBackgroundActiveBrush}"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center">
+                        <Viewbox Width="24" Height="24">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M9,5 H7 A2,2 0 0,0 5,7 V19 A2,2 0 0,0 7,21 H17 A2,2 0 0,0 19,19 V7 A2,2 0 0,0 17,5 H15 M9,3 H15 A1,1 0 0,1 16,4 V6 A1,1 0 0,1 15,7 H9 A1,1 0 0,1 8,6 V4 A1,1 0 0,1 9,3 Z M9,12 H15 M9,16 H13"
+                                      Fill="Transparent"
+                                      Stroke="{DynamicResource PrimaryBlueBrush}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="txtNombrePaciente"
+                                   Text="Seleccione un Paciente"
+                                   FontSize="22" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextDarkBrush}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="txtDniPaciente"
+                                   Text="DNI: ---"
+                                   FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryBlueBrush}"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Derecha: Selector / Buscador de Paciente -->
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="BUSCAR O CAMBIAR PACIENTE"
+                               FontSize="10.5" FontWeight="Bold"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="2,0,0,5"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.ColumnSpan="2"
+                                Background="{DynamicResource InputBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderLightBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"/>
+
+                        <Viewbox Grid.Column="0" Width="15" Height="15" Margin="12,0,4,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M11,3 A8,8 0 1,0 11,19 A8,8 0 1,0 11,3 Z M21,21 L16.65,16.65"
+                                      Fill="Transparent"
+                                      Stroke="{DynamicResource TextSecondaryBrush}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"/>
+                            </Canvas>
+                        </Viewbox>
+
+                        <ComboBox Grid.Column="1" x:Name="cmbPaciente"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  Height="38"
+                                  IsEditable="True"
+                                  DisplayMemberPath="NombreCompleto"
+                                  SelectedValuePath="PacienteID"
+                                  SelectionChanged="CmbPaciente_SelectionChanged"
+                                  VerticalContentAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Datos de cabecera del Paciente -->
-        <Border Grid.Row="1" Margin="5,0,5,15">
-            <StackPanel>
-                <TextBlock x:Name="txtNombrePaciente" Text="Seleccione un Paciente" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource TextDarkBrush}"/>
-                <TextBlock x:Name="txtDniPaciente" Text="DNI: ---" FontSize="16" Foreground="{DynamicResource PrimaryBlueBrush}" FontWeight="SemiBold" Margin="2,4,0,0"/>
-            </StackPanel>
-        </Border>
+        <!-- 2. CUADRÍCULA 2x2 DE HISTORIA CLÍNICA -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="16"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <!-- Cuadrícula 2x2 de Tarjetas de Historia Clínica -->
-        <UniformGrid Grid.Row="2" Columns="2">
-
-            <Border Style="{StaticResource GoMedCardStyle}" Margin="0,0,12,16">
+            <!-- TARJETA 1: ANTECEDENTES PERSONALES -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource GoMedCardStyle}" Padding="20,18" Margin="0" CornerRadius="14">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="👤" FontSize="22" Margin="0,0,12,0"/>
-                        <TextBlock Text="Antecedentes Personales" Style="{StaticResource SectionHeaderStyle}"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Style="{StaticResource CardIconBadgeStyle}">
+                            <Viewbox Width="18" Height="18">
+                                <Canvas Width="24" Height="24">
+                                    <Path Style="{StaticResource CardIconPathStyle}"
+                                          Data="M20,21 V19 A4,4 0 0,0 16,15 H8 A4,4 0 0,0 4,19 V21 M12,3 A4,4 0 1,0 12,11 A4,4 0 1,0 12,3 Z"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="Antecedentes Personales" Style="{StaticResource CardTitleStyle}"/>
                     </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock x:Name="txtPers" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource TextLightBrush}" LineHeight="22"/>
-                    </ScrollViewer>
+
+                    <Border Style="{StaticResource ReadContentBoxStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="txtPers"
+                                       TextWrapping="Wrap"
+                                       FontSize="14.5"
+                                       Foreground="{DynamicResource TextDarkBrush}"
+                                       LineHeight="22"/>
+                        </ScrollViewer>
+                    </Border>
                 </DockPanel>
             </Border>
 
-            <Border Style="{StaticResource GoMedCardStyle}" Margin="12,0,0,16">
+            <!-- TARJETA 2: ANTECEDENTES FAMILIARES -->
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource GoMedCardStyle}" Padding="20,18" Margin="0" CornerRadius="14">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="👨‍👩‍👧" FontSize="22" Margin="0,0,12,0"/>
-                        <TextBlock Text="Antecedentes Familiares" Style="{StaticResource SectionHeaderStyle}"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Style="{StaticResource CardIconBadgeStyle}">
+                            <Viewbox Width="18" Height="18">
+                                <Canvas Width="24" Height="24">
+                                    <Path Style="{StaticResource CardIconPathStyle}"
+                                          Data="M17,21 V19 A4,4 0 0,0 13,15 H5 A4,4 0 0,0 1,19 V21 M9,3 A4,4 0 1,0 9,11 A4,4 0 1,0 9,3 Z M23,21 V19 A4,4 0 0,0 20,15.13 M16,3.13 A4,4 0 0,1 16,10.87"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="Antecedentes Familiares" Style="{StaticResource CardTitleStyle}"/>
                     </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock x:Name="txtFam" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource TextLightBrush}" LineHeight="22"/>
-                    </ScrollViewer>
+
+                    <Border Style="{StaticResource ReadContentBoxStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="txtFam"
+                                       TextWrapping="Wrap"
+                                       FontSize="14.5"
+                                       Foreground="{DynamicResource TextDarkBrush}"
+                                       LineHeight="22"/>
+                        </ScrollViewer>
+                    </Border>
                 </DockPanel>
             </Border>
 
-            <Border Style="{StaticResource GoMedCardStyle}" Margin="0,0,12,0">
+            <!-- TARJETA 3: EXAMEN FÍSICO -->
+            <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource GoMedCardStyle}" Padding="20,18" Margin="0" CornerRadius="14">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="💪" FontSize="22" Margin="0,0,12,0"/>
-                        <TextBlock Text="Examen Físico" Style="{StaticResource SectionHeaderStyle}"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Style="{StaticResource CardIconBadgeStyle}">
+                            <Viewbox Width="18" Height="18">
+                                <Canvas Width="24" Height="24">
+                                    <Path Style="{StaticResource CardIconPathStyle}"
+                                          Data="M4,4 V10 A5,5 0 0,0 14,10 V4 M4,4 H6 M12,4 H14 M9,15 V17 A4,4 0 0,0 17,17 V13 M17,11 A2,2 0 1,0 17,15 A2,2 0 1,0 17,11 Z"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="Examen Físico" Style="{StaticResource CardTitleStyle}"/>
                     </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock x:Name="txtExamen" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource TextLightBrush}" LineHeight="22"/>
-                    </ScrollViewer>
+
+                    <Border Style="{StaticResource ReadContentBoxStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="txtExamen"
+                                       TextWrapping="Wrap"
+                                       FontSize="14.5"
+                                       Foreground="{DynamicResource TextDarkBrush}"
+                                       LineHeight="22"/>
+                        </ScrollViewer>
+                    </Border>
                 </DockPanel>
             </Border>
 
-            <Border Style="{StaticResource GoMedCardStyle}" Margin="12,0,0,0">
+            <!-- TARJETA 4: NOTAS CLÍNICAS -->
+            <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource GoMedCardStyle}" Padding="20,18" Margin="0" CornerRadius="14">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="📄" FontSize="22" Margin="0,0,12,0"/>
-                        <TextBlock Text="Notas Clínicas" Style="{StaticResource SectionHeaderStyle}"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Style="{StaticResource CardIconBadgeStyle}">
+                            <Viewbox Width="18" Height="18">
+                                <Canvas Width="24" Height="24">
+                                    <Path Style="{StaticResource CardIconPathStyle}"
+                                          Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 Z M14,2 V8 H20 M8,13 H16 M8,17 H13"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="Notas Clínicas" Style="{StaticResource CardTitleStyle}"/>
                     </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock x:Name="txtNotas" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" FontStyle="Italic" LineHeight="22"/>
-                    </ScrollViewer>
+
+                    <Border Style="{StaticResource ReadContentBoxStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="txtNotas"
+                                       TextWrapping="Wrap"
+                                       FontSize="14.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       FontStyle="Italic"
+                                       LineHeight="22"/>
+                        </ScrollViewer>
+                    </Border>
                 </DockPanel>
             </Border>
-
-        </UniformGrid>
+        </Grid>
     </Grid>
 </UserControl>

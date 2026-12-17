@@ -183,6 +183,10 @@ namespace GoMed
                 {
                     listadoConsultas.RefrescarDatos();
                 }
+                else if (vistaPrevia is AgendaCitasWindow agenda)
+                {
+                    agenda.RefrescarTodo();
+                }
 
                 MainContent.Content = vistaPrevia;
                 MainContent.Visibility = Visibility.Visible;
@@ -231,7 +235,9 @@ namespace GoMed
                 btnNavConsultas,
                 btnNavNuevaConsulta,
                 btnNavComparativa,
-                btnNavRecetas
+                btnNavRecetas,
+                btnNavCitas,
+                btnNavContaduria
             };
 
             Style estiloNormal = (Style)FindResource("SidebarButtonStyle");
@@ -258,6 +264,11 @@ namespace GoMed
         public void AbrirSubMenuPacientes()
         {
             NavegarA(new VisualizarPacientesWindow(), "Pacientes — Listado General", btnNavPacientes, false);
+        }
+
+        public void NavegarAAtenderCita(int citaId)
+        {
+            NavegarA(new CargarConsultaWindow(citaId), "Consultas — Atender Cita Programada", btnNavNuevaConsulta, guardarEnHistorial: true);
         }
 
         #endregion
@@ -356,6 +367,15 @@ namespace GoMed
             NavegarA(new ConfiguracionWindow(), "Sistema — Configuración", btnNavConfiguracion, false);
         }
 
+        public void BtnAgendaCitas_Click(object sender, RoutedEventArgs e)
+        {
+            NavegarA(new AgendaCitasWindow(), "Agenda — Planificación de Citas", btnNavCitas, false);
+        }
+
+        public void BtnContaduria_Click(object sender, RoutedEventArgs e)
+        {
+            NavegarA(new ContaduriaWindow(), "Finanzas — Contaduría y Facturación", btnNavContaduria, false);
+        }
         #endregion
 
         #region RESPALDO Y RESTAURACIÓN DE BASE DE DATOS

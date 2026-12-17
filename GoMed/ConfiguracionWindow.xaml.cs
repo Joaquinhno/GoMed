@@ -2,6 +2,7 @@
 using Microsoft.Win32;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -42,6 +43,7 @@ namespace GoMed
                 txtDireccion.Text = medico.DireccionConsultorio ?? string.Empty;
                 txtTelefono.Text = medico.TelefonoConsultorio ?? string.Empty;
                 txtEmailConsultorio.Text = medico.EmailConsultorio ?? string.Empty;
+                txtValorConsulta.Text = medico.ValorConsultaDefecto.ToString("0.##", CultureInfo.InvariantCulture);
 
                 MostrarVistaPreviaFirma(ResolverRutaFirmaActual(medico.RutaFirmaImagen));
             }
@@ -59,6 +61,18 @@ namespace GoMed
                 return;
             }
 
+            decimal valorConsulta = 0;
+            string textoValor = txtValorConsulta.Text.Trim();
+            if (!string.IsNullOrEmpty(textoValor))
+            {
+                if (!decimal.TryParse(textoValor.Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out valorConsulta) || valorConsulta < 0)
+                {
+                    MessageBox.Show("Ingresá un valor de consulta válido (solo números positivos).", "Valor inválido", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    txtValorConsulta.Focus();
+                    return;
+                }
+            }
+
             try
             {
                 using var context = new GoMed.Data.AppContext();
@@ -74,6 +88,7 @@ namespace GoMed
                 medico.DireccionConsultorio = string.IsNullOrWhiteSpace(txtDireccion.Text) ? null : txtDireccion.Text.Trim();
                 medico.TelefonoConsultorio = string.IsNullOrWhiteSpace(txtTelefono.Text) ? null : txtTelefono.Text.Trim();
                 medico.EmailConsultorio = string.IsNullOrWhiteSpace(txtEmailConsultorio.Text) ? null : txtEmailConsultorio.Text.Trim();
+                medico.ValorConsultaDefecto = valorConsulta;
 
                 context.SaveChanges();
 

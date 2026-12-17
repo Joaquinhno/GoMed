@@ -29,6 +29,9 @@ namespace GoMed.Models
         public string? RutaLogo { get; set; }
         public string? CUIT { get; set; }
 
+        // Valor por defecto de la consulta (editable en Configuración)
+        public decimal ValorConsultaDefecto { get; set; } = 0;
+
         // Relaciones
         public virtual ICollection<Paciente> Pacientes { get; set; } = new List<Paciente>();
         public virtual ICollection<Consulta> Consultas { get; set; } = new List<Consulta>();

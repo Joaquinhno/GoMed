@@ -25,6 +25,7 @@ namespace GoMed
         private System.Collections.IList listaPacientes = new List<object>();
         private List<string> _rutasFotosSeleccionadas = new List<string>();
         private int _medicoId;
+        private readonly int? _citaId;
 
         public CargarConsultaWindow()
         {
@@ -35,6 +36,38 @@ namespace GoMed
 
             CargarPacientes();
             cmbDiagnostico.ItemsSource = ListasEstaticas.Diagnosticos;
+        }
+
+        public CargarConsultaWindow(int citaId) : this()
+        {
+            _citaId = citaId;
+            CargarDatosDesdeCita(citaId);
+        }
+
+        private void CargarDatosDesdeCita(int citaId)
+        {
+            try
+            {
+                using var context = new GoMed.Data.AppContext();
+                var cita = context.Citas.FirstOrDefault(c => c.CitaID == citaId && c.MedicoID == _medicoId);
+                if (cita == null) return;
+
+                cmbPaciente.SelectedValue = cita.PacienteID;
+                cmbPaciente.IsEnabled = false;
+
+                dpFechaConsulta.SelectedDate = cita.FechaHora.Date <= DateTime.Today
+                    ? cita.FechaHora.Date
+                    : DateTime.Today;
+
+                if (!string.IsNullOrWhiteSpace(cita.Motivo))
+                {
+                    txtMotivo.Text = cita.Motivo;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudieron cargar los datos de la cita: {ex.Message}", "Error de Base de Datos", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void CargarPacientes()
@@ -84,6 +117,7 @@ namespace GoMed
 
             var nuevaConsulta = new Consulta
             {
+                CitaID = _citaId,
                 PacienteID = (int)cmbPaciente.SelectedValue,
                 MedicoID = _medicoId,
                 Fecha = dpFechaConsulta.SelectedDate.Value,
@@ -98,6 +132,16 @@ namespace GoMed
                 using (var context = new GoMed.Data.AppContext())
                 {
                     context.Consultas.Add(nuevaConsulta);
+
+                    if (_citaId.HasValue)
+                    {
+                        var cita = context.Citas.Find(_citaId.Value);
+                        if (cita != null)
+                        {
+                            cita.Estado = EstadoCita.Atendida;
+                        }
+                    }
+
                     context.SaveChanges();
 
                     if (_rutasFotosSeleccionadas.Any())
@@ -117,7 +161,15 @@ namespace GoMed
 
                 DetenerServidorWeb();
                 MessageBox.Show("Consulta y fotos guardadas exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
-                MainWindow.Instance?.BtnVisualizarConsultas_Click(this, new RoutedEventArgs());
+
+                if (_citaId.HasValue)
+                {
+                    MainWindow.Instance?.Volver();
+                }
+                else
+                {
+                    MainWindow.Instance?.BtnVisualizarConsultas_Click(this, new RoutedEventArgs());
+                }
             }
             catch (Exception ex)
             {

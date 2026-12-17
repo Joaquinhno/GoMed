@@ -82,68 +82,161 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
-                <Setter Property="Padding" Value="10,8"/>
                 <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Height" Value="38"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Cursor" Value="Hand"/>
 
+                <!-- Plantilla por defecto (ComboBox NO editable: Estado, Método de pago, etc.) -->
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Border x:Name="templateRoot"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6">
+                                <Grid>
+                                    <ToggleButton x:Name="toggleButton"
+                                                  Background="Transparent"
+                                                  BorderBrush="Transparent"
+                                                  Focusable="False"
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  ClickMode="Press">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path x:Name="arrow"
+                                                          Data="M 0 0 L 4 4 L 8 0 Z"
+                                                          Fill="{DynamicResource TextSecondaryBrush}"
+                                                          HorizontalAlignment="Right"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0,0,12,0"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+
+                                    <ContentPresenter x:Name="contentSite"
+                                                      IsHitTestVisible="False"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                      ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                      Margin="10,0,28,0"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+
+                                    <Popup x:Name="PART_Popup"
+                                           AllowsTransparency="True"
+                                           Focusable="False"
+                                           IsOpen="{TemplateBinding IsDropDownOpen}"
+                                           PopupAnimation="Fade"
+                                           Placement="Bottom">
+                                        <Border x:Name="dropDownBorder"
+                                                MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                                MinWidth="{TemplateBinding ActualWidth}"
+                                                Background="{DynamicResource SurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderLightBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="2"
+                                                Margin="0,3,0,0">
+                                            <ScrollViewer x:Name="DropDownScrollViewer">
+                                                <ItemsPresenter x:Name="ItemsPresenter"
+                                                                KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="templateRoot" Property="Opacity" Value="0.48"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+
+                <!-- Plantilla para ComboBox EDITABLE (Paciente, Diagnóstico, Especialidad, Hora, etc.) -->
                 <Style.Triggers>
                     <Trigger Property="IsEditable" Value="True">
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ComboBox">
-                                    <Border x:Name="templateRoot" 
-                                Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="6"
-                                Height="38">
+                                    <Border x:Name="templateRoot"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="28"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <TextBox x:Name="PART_EditableTextBox" 
-                                         Style="{x:Null}"
-                                         Background="Transparent"
-                                         Foreground="{TemplateBinding Foreground}"
-                                         CaretBrush="{TemplateBinding Foreground}"
-                                         BorderBrush="Transparent"
-                                         BorderThickness="0"
-                                         VerticalContentAlignment="Center"
-                                         HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                         Margin="8,0,0,0"/>
+                                            <TextBox x:Name="PART_EditableTextBox"
+                                                     Grid.Column="0"
+                                                     Style="{x:Null}"
+                                                     Background="Transparent"
+                                                     Foreground="{TemplateBinding Foreground}"
+                                                     CaretBrush="{TemplateBinding Foreground}"
+                                                     BorderBrush="Transparent"
+                                                     BorderThickness="0"
+                                                     VerticalContentAlignment="Center"
+                                                     HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                     Margin="8,0,0,0"/>
 
-                                            <ToggleButton x:Name="toggleButton" Grid.ColumnSpan="2"
-                                              Background="Transparent" BorderBrush="Transparent"
-                                              Focusable="False" 
-                                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                              ClickMode="Press">
+                                            <ToggleButton x:Name="toggleButton"
+                                                          Grid.Column="1"
+                                                          Background="Transparent"
+                                                          BorderBrush="Transparent"
+                                                          Focusable="False"
+                                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                          ClickMode="Press">
                                                 <ToggleButton.Template>
                                                     <ControlTemplate TargetType="ToggleButton">
                                                         <Border Background="Transparent">
-                                                            <Path x:Name="arrow" Data="M 0 0 L 4 4 L 8 0 Z" 
-                                                      Fill="{DynamicResource TextSecondaryBrush}" 
-                                                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                            <Path x:Name="arrow"
+                                                                  Data="M 0 0 L 4 4 L 8 0 Z"
+                                                                  Fill="{DynamicResource TextSecondaryBrush}"
+                                                                  HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center"/>
                                                         </Border>
                                                     </ControlTemplate>
                                                 </ToggleButton.Template>
                                             </ToggleButton>
 
-                                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" 
-                                       IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade" Placement="Bottom">
-                                                <Border x:Name="dropDownBorder" MaxHeight="{TemplateBinding MaxDropDownHeight}" 
-                                            MinWidth="{TemplateBinding ActualWidth}" 
-                                            Background="{DynamicResource SurfaceBrush}" 
-                                            BorderBrush="{DynamicResource BorderLightBrush}" 
-                                            BorderThickness="1" CornerRadius="6" Margin="0,2,0,0">
+                                            <Popup x:Name="PART_Popup"
+                                                   AllowsTransparency="True"
+                                                   Focusable="False"
+                                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                                   PopupAnimation="Fade"
+                                                   Placement="Bottom">
+                                                <Border x:Name="dropDownBorder"
+                                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                                        MinWidth="{TemplateBinding ActualWidth}"
+                                                        Background="{DynamicResource SurfaceBrush}"
+                                                        BorderBrush="{DynamicResource BorderLightBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Padding="2"
+                                                        Margin="0,3,0,0">
                                                     <ScrollViewer x:Name="DropDownScrollViewer">
-                                                        <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                                        <ItemsPresenter x:Name="ItemsPresenter"
+                                                                        KeyboardNavigation.DirectionalNavigation="Contained"/>
                                                     </ScrollViewer>
                                                 </Border>
                                             </Popup>
                                         </Grid>
                                     </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="templateRoot" Property="Opacity" Value="0.48"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
@@ -158,10 +251,35 @@
                 <Setter Property="CaretBrush" Value="{DynamicResource TextDarkBrush}"/>
             </Style>
 
+            <!-- Ítems de la lista desplegable adaptados a modo claro y oscuro -->
             <Style TargetType="ComboBoxItem">
-                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Foreground" Value="{DynamicResource TextDarkBrush}"/>
-                <Setter Property="Padding" Value="8,6"/>
+                <Setter Property="Padding" Value="10,7"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBoxItem">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    Padding="{TemplateBinding Padding}"
+                                    CornerRadius="4"
+                                    Margin="2,1">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarBackgroundHoverBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarBackgroundActiveBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryBlueBrush}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
             <Style TargetType="DatePicker">
