@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GoMed.Utils;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -990,13 +991,9 @@ namespace GoMed
         {
             try
             {
-                string rutaAbsoluta = rutaOriginal;
-                if (!Path.IsPathRooted(rutaAbsoluta))
-                {
-                    rutaAbsoluta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, rutaOriginal);
-                }
+                string rutaAbsoluta = RutasApp.ResolverRutaFoto(rutaOriginal);
 
-                if (!File.Exists(rutaAbsoluta))
+                if (string.IsNullOrEmpty(rutaAbsoluta) || !File.Exists(rutaAbsoluta))
                     return null;
 
                 byte[] bytes = File.ReadAllBytes(rutaAbsoluta);
@@ -1027,7 +1024,11 @@ namespace GoMed
             BitmapImage? bitmap = CrearBitmapSeguro(item.RutaFoto);
             if (bitmap == null)
             {
-                MessageBox.Show($"No se encontró el archivo de imagen en la ruta:\n{item.RutaFoto}", "Archivo no hallado", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    $"No se encontró el archivo de imagen en la ruta:\n{RutasApp.ResolverRutaFoto(item.RutaFoto)}",
+                    "Archivo no hallado",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 return null;
             }
 

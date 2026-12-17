@@ -21,12 +21,6 @@ namespace GoMed
 
     public partial class GenerarRecetaWindow : UserControl
     {
-        // ==================== DATOS DEL CONSULTORIO (EDITABLES) ====================
-        private const string EspecialidadMedico = "DERMATOLOGÍA";
-        private const string NombreConsultorio = "CONSULTORIO Infante";
-        private const string DireccionConsultorio = "Santiago del Estero";
-        private const string TelefonoConsultorio = "+54 385 416-7175";
-
         // ==================== PALETA DEL RECETARIO ====================
         private const string ColorAzulPrimario = "#0084FF";
         private const string ColorAzulClaro = "#56B2FF";
@@ -177,13 +171,42 @@ namespace GoMed
 
         private void GenerarDocumentoPDF(string ruta, Paciente paciente)
         {
-            string nombreMedicoCompleto = string.IsNullOrWhiteSpace(SesionUsuario.NombreCompleto)
-                ? "Daniel Infante"
-                : SesionUsuario.NombreCompleto;
+            Medico? medico;
+            using (var context = new GoMed.Data.AppContext())
+            {
+                medico = context.Medicos.FirstOrDefault(m => m.MedicoID == SesionUsuario.MedicoID);
+            }
 
-            var (prefijoYNombre, apellidoMedico) = SepararNombreDoctor(nombreMedicoCompleto);
-            string rutaFirma = ObtenerRutaFirmaMedico(SesionUsuario.MedicoID);
-            bool tieneFirma = !string.IsNullOrEmpty(rutaFirma) && File.Exists(rutaFirma);
+            // Encabezado: nombre y apellido desde BD (con fallback a la sesión)
+            (string prefijoYNombre, string apellidoMedico) = medico != null
+                ? FormatearNombreDoctor(medico.Nombre, medico.Apellido)
+                : SepararNombreDoctor(SesionUsuario.NombreCompleto ?? string.Empty);
+
+            string especialidadPdf = !string.IsNullOrWhiteSpace(medico?.Especialidad)
+                ? medico.Especialidad.Trim()
+                : "MEDICINA GENERAL";
+
+            string matriculaLimpia = medico?.Matricula?.Trim() ?? string.Empty;
+            bool mostrarMatricula = !string.IsNullOrWhiteSpace(matriculaLimpia) &&
+                                    !matriculaLimpia.Equals("Pendiente", StringComparison.OrdinalIgnoreCase);
+
+            string subtituloEncabezado = mostrarMatricula
+                ? $"{especialidadPdf.ToUpperInvariant()}  •  M.P. {matriculaLimpia}"
+                : especialidadPdf.ToUpperInvariant();
+
+            // Pie de página: datos del consultorio configurados por el médico
+            string consultorioPdf = !string.IsNullOrWhiteSpace(medico?.NombreConsultorio)
+                ? medico.NombreConsultorio.Trim()
+                : "CONSULTORIO MÉDICO";
+
+            string direccionPdf = medico?.DireccionConsultorio?.Trim() ?? string.Empty;
+            string telefonoPdf = medico?.TelefonoConsultorio?.Trim() ?? string.Empty;
+
+            // Firma digital leída en memoria para evitar bloqueos de archivo en Windows
+            string rutaFirma = ObtenerRutaFirmaMedico(SesionUsuario.MedicoID, medico?.RutaFirmaImagen);
+            byte[]? firmaBytes = (!string.IsNullOrEmpty(rutaFirma) && File.Exists(rutaFirma))
+                ? File.ReadAllBytes(rutaFirma)
+                : null;
 
             Document.Create(container =>
             {
@@ -219,7 +242,7 @@ namespace GoMed
                                 });
 
                                 col.Item().PaddingTop(3)
-                                    .Text(EspecialidadMedico.ToUpperInvariant())
+                                    .Text(subtituloEncabezado)
                                     .FontSize(8)
                                     .FontColor(ColorTextoSecundario)
                                     .LetterSpacing(0.16f);
@@ -321,9 +344,9 @@ namespace GoMed
                         // Bloque de firma alineado a la derecha
                         footerCol.Item().PaddingHorizontal(28).PaddingBottom(16).AlignRight().Width(130).Column(firmaCol =>
                         {
-                            if (tieneFirma)
+                            if (firmaBytes != null)
                             {
-                                firmaCol.Item().Height(44).AlignCenter().Image(rutaFirma).FitArea();
+                                firmaCol.Item().Height(44).AlignCenter().Image(firmaBytes).FitArea();
                             }
                             else
                             {
@@ -347,60 +370,108 @@ namespace GoMed
                         footerCol.Item().PaddingHorizontal(20).PaddingVertical(11).Row(infoRow =>
                         {
                             infoRow.RelativeItem(1.1f).AlignMiddle()
-                                .Text(NombreConsultorio.ToUpperInvariant())
+                                .Text(consultorioPdf.ToUpperInvariant())
                                 .FontSize(8)
                                 .FontColor(ColorTextoSecundario)
                                 .LetterSpacing(0.12f);
 
-                            infoRow.ConstantItem(8);
-
-                            infoRow.RelativeItem(1.6f).AlignMiddle().Row(dirRow =>
+                            if (!string.IsNullOrEmpty(direccionPdf))
                             {
-                                dirRow.ConstantItem(10).Height(10).AlignMiddle()
-                                    .Svg(SvgIconoUbicacion).FitArea();
-                                dirRow.RelativeItem().PaddingLeft(4).AlignMiddle()
-                                    .Text(DireccionConsultorio)
-                                    .FontSize(7.5f)
-                                    .FontColor(ColorTextoSecundario);
-                            });
+                                infoRow.ConstantItem(8);
 
-                            infoRow.ConstantItem(8);
+                                infoRow.RelativeItem(1.6f).AlignMiddle().Row(dirRow =>
+                                {
+                                    dirRow.ConstantItem(10).Height(10).AlignMiddle()
+                                        .Svg(SvgIconoUbicacion).FitArea();
+                                    dirRow.RelativeItem().PaddingLeft(4).AlignMiddle()
+                                        .Text(direccionPdf)
+                                        .FontSize(7.5f)
+                                        .FontColor(ColorTextoSecundario);
+                                });
+                            }
 
-                            infoRow.ConstantItem(94).AlignMiddle().Row(telRow =>
+                            if (!string.IsNullOrEmpty(telefonoPdf))
                             {
-                                telRow.ConstantItem(10).Height(10).AlignMiddle()
-                                    .Svg(SvgIconoTelefono).FitArea();
-                                telRow.RelativeItem().PaddingLeft(4).AlignMiddle()
-                                    .Text(TelefonoConsultorio)
-                                    .FontSize(7.5f)
-                                    .FontColor(ColorTextoSecundario);
-                            });
+                                infoRow.ConstantItem(8);
+
+                                infoRow.ConstantItem(94).AlignMiddle().Row(telRow =>
+                                {
+                                    telRow.ConstantItem(10).Height(10).AlignMiddle()
+                                        .Svg(SvgIconoTelefono).FitArea();
+                                    telRow.RelativeItem().PaddingLeft(4).AlignMiddle()
+                                        .Text(telefonoPdf)
+                                        .FontSize(7.5f)
+                                        .FontColor(ColorTextoSecundario);
+                                });
+                            }
                         });
                     });
                 });
             }).GeneratePdf(ruta);
         }
 
+        private static (string PrefijoYNombre, string Apellido) FormatearNombreDoctor(string nombre, string apellido)
+        {
+            string nombreLimpio = nombre.Trim();
+            string prefijo = "Dr.";
+
+            if (nombreLimpio.StartsWith("Dra.", StringComparison.OrdinalIgnoreCase))
+            {
+                prefijo = "Dra.";
+                nombreLimpio = nombreLimpio.Substring(4).Trim();
+            }
+            else if (nombreLimpio.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase))
+            {
+                nombreLimpio = nombreLimpio.Substring(3).Trim();
+            }
+
+            string prefijoYNombre = string.IsNullOrEmpty(nombreLimpio) ? prefijo : $"{prefijo} {nombreLimpio}";
+            return (prefijoYNombre, apellido.Trim());
+        }
+
         private static (string PrefijoYNombre, string Apellido) SepararNombreDoctor(string nombreCompleto)
         {
             string limpio = nombreCompleto.Trim();
-            if (limpio.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase))
-                limpio = limpio.Substring(3).Trim();
-            else if (limpio.StartsWith("Dra.", StringComparison.OrdinalIgnoreCase))
+            string prefijo = "Dr.";
+
+            if (limpio.StartsWith("Dra.", StringComparison.OrdinalIgnoreCase))
+            {
+                prefijo = "Dra.";
                 limpio = limpio.Substring(4).Trim();
+            }
+            else if (limpio.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase))
+            {
+                limpio = limpio.Substring(3).Trim();
+            }
 
             var partes = limpio.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (partes.Length == 0)
-                return ("Dr. Daniel", "Infante");
+                return (prefijo, string.Empty);
             if (partes.Length == 1)
-                return ($"Dr. {partes[0]}", string.Empty);
+                return ($"{prefijo} {partes[0]}", string.Empty);
 
-            return ($"Dr. {partes[0]}", string.Join(" ", partes.Skip(1)));
+            return ($"{prefijo} {partes[0]}", string.Join(" ", partes.Skip(1)));
         }
 
-        private string ObtenerRutaFirmaMedico(int usuarioId)
+        private string ObtenerRutaFirmaMedico(int usuarioId, string? rutaFirmaGuardada)
         {
-            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Firmas", $"firma_{usuarioId}.png");
+            if (!string.IsNullOrWhiteSpace(rutaFirmaGuardada))
+            {
+                string resuelta = RutasApp.ResolverRutaFirma(rutaFirmaGuardada);
+                if (File.Exists(resuelta))
+                    return resuelta;
+            }
+
+            // Compatibilidad con firmas guardadas por convención de nombre
+            string[] extensiones = { ".png", ".jpg", ".jpeg" };
+            foreach (string ext in extensiones)
+            {
+                string candidata = Path.Combine(RutasApp.CarpetaFirmas, $"firma_{usuarioId}{ext}");
+                if (File.Exists(candidata))
+                    return candidata;
+            }
+
+            return string.Empty;
         }
 
         // ==================== RECURSOS VECTORIALES SVG ====================

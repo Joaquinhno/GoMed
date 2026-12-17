@@ -15,12 +15,31 @@ namespace GoMed
             bool modoOscuroGuardado = PreferenciasApp.CargarModoOscuro();
             AplicarTema(modoOscuroGuardado, guardar: false);
 
-            base.OnStartup(e);
-
-            using (var context = new GoMed.Data.AppContext())
+            try
             {
-                context.Database.Migrate();
+                // 1. Crea las carpetas persistentes y migra datos legados junto al .exe si existen
+                RutasApp.Inicializar();
+
+                // 2. Crea la base si es instalación nueva o aplica migraciones pendientes
+                using (var context = new GoMed.Data.AppContext())
+                {
+                    context.Database.Migrate();
+                }
             }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show(
+                    $"No se pudo inicializar la base de datos de GoMed:\n\n{ex.Message}",
+                    "Error de inicio",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                Shutdown(-1);
+                return;
+            }
+
+            // 3. Recién con rutas y base listas se abre la ventana inicial (StartupUri)
+            base.OnStartup(e);
         }
 
         public static void AlternarTema()

@@ -4,7 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using GoMed.Models; // Asegúrate de tener este using
+using GoMed.Models;
+using GoMed.Utils;
 
 namespace GoMed.Data
 {
@@ -17,18 +18,17 @@ namespace GoMed.Data
         {
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseSqlite("Data Source=GoMed.db");
+                optionsBuilder.UseSqlite($"Data Source={RutasApp.RutaBaseDatos}");
             }
         }
-        
+
         // Tablas Principales
         public DbSet<Medico> Medicos { get; set; }
         public DbSet<Paciente> Pacientes { get; set; }
         public DbSet<Consulta> Consultas { get; set; }
         public DbSet<Cita> Citas { get; set; }
         public DbSet<FichaClinica> FichasClinicas { get; set; }
-
-        public DbSet<ConsultaFoto>ConsultaFotos { get; set; }
+        public DbSet<ConsultaFoto> ConsultaFotos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -46,7 +46,7 @@ namespace GoMed.Data
                 .HasOne(c => c.Paciente)
                 .WithMany(p => p.Consultas)
                 .HasForeignKey(c => c.PacienteID)
-                .OnDelete(DeleteBehavior.Restrict); // Evita borrar consultas si se borra paciente por error
+                .OnDelete(DeleteBehavior.Restrict);
 
             // 3. RELACIÓN MEDICO - CONSULTA (1:N)
             modelBuilder.Entity<Consulta>()

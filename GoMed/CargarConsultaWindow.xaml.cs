@@ -107,7 +107,7 @@ namespace GoMed
                             var nuevaFoto = new ConsultaFoto
                             {
                                 ConsultaId = nuevaConsulta.ConsultaID,
-                                RutaFoto = rutaFoto
+                                RutaFoto = Path.GetFileName(rutaFoto)
                             };
                             context.ConsultaFotos.Add(nuevaFoto);
                         }
@@ -131,6 +131,7 @@ namespace GoMed
             }
         }
 
+        // En BtnAdjuntarFoto_Click:
         private void BtnAdjuntarFoto_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog openFileDialog = new OpenFileDialog
@@ -141,17 +142,15 @@ namespace GoMed
 
             if (openFileDialog.ShowDialog() == true)
             {
+                Directory.CreateDirectory(RutasApp.CarpetaFotos);
+
                 foreach (string origenRuta in openFileDialog.FileNames)
                 {
                     try
                     {
                         string nombreArchivo = Path.GetFileName(origenRuta);
-                        string carpetaDestino = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FotosConsultas");
-
-                        if (!Directory.Exists(carpetaDestino)) Directory.CreateDirectory(carpetaDestino);
-
                         string nombreArchivoUnico = $"{Guid.NewGuid()}_{nombreArchivo}";
-                        string destinoRuta = Path.Combine(carpetaDestino, nombreArchivoUnico);
+                        string destinoRuta = Path.Combine(RutasApp.CarpetaFotos, nombreArchivoUnico);
 
                         File.Copy(origenRuta, destinoRuta, true);
                         _rutasFotosSeleccionadas.Add(destinoRuta);
@@ -399,10 +398,9 @@ namespace GoMed
                             string base64Data = await reader.ReadToEndAsync();
                             byte[] imageBytes = Convert.FromBase64String(base64Data);
 
-                            string carpetaDestino = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FotosConsultas");
-                            if (!Directory.Exists(carpetaDestino)) Directory.CreateDirectory(carpetaDestino);
+                            Directory.CreateDirectory(RutasApp.CarpetaFotos);
 
-                            string rutaCompleta = Path.Combine(carpetaDestino, $"{Guid.NewGuid()}.jpg");
+                            string rutaCompleta = Path.Combine(RutasApp.CarpetaFotos, $"{Guid.NewGuid()}.jpg");
                             await File.WriteAllBytesAsync(rutaCompleta, imageBytes);
 
                             Dispatcher.Invoke(() =>

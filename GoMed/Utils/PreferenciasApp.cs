@@ -9,52 +9,59 @@ namespace GoMed.Utils
         private class DatosPreferencias
         {
             public bool EsModoOscuro { get; set; } = false;
+            public string? CarpetaDatos { get; set; } = null;
         }
 
-        private static readonly string CarpetaConfig = Path.Combine(
+        public static readonly string CarpetaPorDefecto = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "GoMed");
 
-        private static readonly string RutaArchivo = Path.Combine(CarpetaConfig, "preferencias.json");
+        private static readonly string RutaArchivo = Path.Combine(CarpetaPorDefecto, "preferencias.json");
 
         public static bool CargarModoOscuro()
         {
-            try
-            {
-                if (!File.Exists(RutaArchivo))
-                    return false;
-
-                string json = File.ReadAllText(RutaArchivo);
-                var datos = JsonSerializer.Deserialize<DatosPreferencias>(json);
-                return datos?.EsModoOscuro ?? false;
-            }
-            catch
-            {
-                return false;
-            }
+            return LeerPreferencias().EsModoOscuro;
         }
 
         public static void GuardarModoOscuro(bool esModoOscuro)
         {
+            ActualizarPreferencias(d => d.EsModoOscuro = esModoOscuro);
+        }
+
+        public static string? CargarCarpetaDatos()
+        {
+            return LeerPreferencias().CarpetaDatos;
+        }
+
+        public static void GuardarCarpetaDatos(string? carpetaDatos)
+        {
+            ActualizarPreferencias(d => d.CarpetaDatos = carpetaDatos);
+        }
+
+        private static DatosPreferencias LeerPreferencias()
+        {
             try
             {
-                Directory.CreateDirectory(CarpetaConfig);
+                if (!File.Exists(RutaArchivo))
+                    return new DatosPreferencias();
 
-                DatosPreferencias datos = new();
-                if (File.Exists(RutaArchivo))
-                {
-                    try
-                    {
-                        string existente = File.ReadAllText(RutaArchivo);
-                        datos = JsonSerializer.Deserialize<DatosPreferencias>(existente) ?? new DatosPreferencias();
-                    }
-                    catch
-                    {
-                        datos = new DatosPreferencias();
-                    }
-                }
+                string json = File.ReadAllText(RutaArchivo);
+                return JsonSerializer.Deserialize<DatosPreferencias>(json) ?? new DatosPreferencias();
+            }
+            catch
+            {
+                return new DatosPreferencias();
+            }
+        }
 
-                datos.EsModoOscuro = esModoOscuro;
+        private static void ActualizarPreferencias(Action<DatosPreferencias> modificar)
+        {
+            try
+            {
+                Directory.CreateDirectory(CarpetaPorDefecto);
+
+                var datos = LeerPreferencias();
+                modificar(datos);
 
                 string json = JsonSerializer.Serialize(datos, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(RutaArchivo, json);

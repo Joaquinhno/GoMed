@@ -1,8 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using GoMed.Utils;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace GoMed
 {
@@ -43,17 +48,35 @@ namespace GoMed
                         .Select(f => f.RutaFoto)
                         .ToList();
 
-                    icFotos.ItemsSource = fotosRutas;
+                    var imagenes = new List<BitmapImage>();
+                    foreach (var ruta in fotosRutas)
+                    {
+                        string rutaAbsoluta = RutasApp.ResolverRutaFoto(ruta);
+                        if (!string.IsNullOrEmpty(rutaAbsoluta) && File.Exists(rutaAbsoluta))
+                        {
+                            var bmp = new BitmapImage();
+                            bmp.BeginInit();
+                            bmp.CacheOption = BitmapCacheOption.OnLoad;
+                            bmp.UriSource = new Uri(rutaAbsoluta, UriKind.Absolute);
+                            bmp.EndInit();
+                            bmp.Freeze();
+                            imagenes.Add(bmp);
+                        }
+                    }
+
+                    icFotos.ItemsSource = imagenes;
                 }
             }
         }
 
         private void Image_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            var img = sender as Image;
-            if (img != null && img.Source != null)
+            if (sender is Image img && img.Source is BitmapImage bmp && bmp.UriSource != null)
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(img.Source.ToString()) { UseShellExecute = true });
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(bmp.UriSource.LocalPath)
+                {
+                    UseShellExecute = true
+                });
             }
         }
 

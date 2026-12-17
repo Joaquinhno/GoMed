@@ -1,4 +1,5 @@
 ﻿using GoMed.Utils;
+using Microsoft.Data.Sqlite;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -25,13 +26,17 @@ namespace GoMed
             InitializeComponent();
             Application.Current.MainWindow = this;
 
-            lblNombreDoctor.Text = string.IsNullOrWhiteSpace(SesionUsuario.NombreCompleto)
-                ? "Dr. Daniel Infante"
-                : $"Dr. {SesionUsuario.NombreCompleto}";
-
+            ActualizarNombreDoctor();
             MarcarBotonSidebarActivo(btnNavInicio);
             ActualizarIndicadorTema();
             ActualizarEstadoVentana();
+        }
+
+        public void ActualizarNombreDoctor()
+        {
+            lblNombreDoctor.Text = string.IsNullOrWhiteSpace(SesionUsuario.NombreCompleto)
+                ? "Dr. Daniel Infante"
+                : $"Dr. {SesionUsuario.NombreCompleto}";
         }
 
         #region CONTROLES DE VENTANA PERSONALIZADOS
@@ -240,6 +245,13 @@ namespace GoMed
                 }
             }
 
+            if (btnNavConfiguracion != null)
+            {
+                btnNavConfiguracion.Style = (botonActivo == btnNavConfiguracion)
+                    ? (Style)FindResource("SidebarGearButtonActiveStyle")
+                    : (Style)FindResource("SidebarGearButtonStyle");
+            }
+
             _botonSidebarActual = botonActivo;
         }
 
@@ -339,6 +351,11 @@ namespace GoMed
             NavegarA(new ComparativaFotosWindow(), "Consultas — Comparativa de Avance Fotográfico", btnNavComparativa, false);
         }
 
+        private void BtnConfiguracion_Click(object sender, RoutedEventArgs e)
+        {
+            NavegarA(new ConfiguracionWindow(), "Sistema — Configuración", btnNavConfiguracion, false);
+        }
+
         #endregion
 
         #region RESPALDO Y RESTAURACIÓN DE BASE DE DATOS
@@ -354,56 +371,80 @@ namespace GoMed
 
             if (saveFileDialog.ShowDialog() == true)
             {
+                string carpetaTemp = Path.Combine(Path.GetTempPath(), $"GoMedBackupTemp_{Guid.NewGuid():N}");
+
                 try
                 {
-                    string rutaBase = AppDomain.CurrentDomain.BaseDirectory;
-                    string rutaDb = Path.Combine(rutaBase, "gomed.db");
-                    string rutaFotos = Path.Combine(rutaBase, "FotosConsultas");
-                    string rutaFirmas = Path.Combine(rutaBase, "Firmas");
-
-                    string carpetaTemp = Path.Combine(Path.GetTempPath(), "GoMedBackupTemp");
-                    if (Directory.Exists(carpetaTemp)) Directory.Delete(carpetaTemp, true);
                     Directory.CreateDirectory(carpetaTemp);
+
+                    string rutaDb = RutasApp.RutaBaseDatos;
+                    string rutaFotos = RutasApp.CarpetaFotos;
+                    string rutaFirmas = RutasApp.CarpetaFirmas;
 
                     if (File.Exists(rutaDb))
                     {
-                        File.Copy(rutaDb, Path.Combine(carpetaTemp, "gomed.db"));
+                        string dbDestinoTemp = Path.Combine(carpetaTemp, "GoMed.db");
+
+                        // Backup nativo de SQLite: seguro incluso con conexiones abiertas o modo WAL
+                        using (var origen = new SqliteConnection($"Data Source={rutaDb};Pooling=False"))
+                        using (var destino = new SqliteConnection($"Data Source={dbDestinoTemp};Pooling=False"))
+                        {
+                            origen.Open();
+                            destino.Open();
+                            origen.BackupDatabase(destino);
+                        }
                     }
                     else
                     {
-                        MessageBox.Show("No se encontró la base de datos. Asegúrate de que el nombre 'gomed.db' sea el correcto.", "Advertencia", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show(
+                            "No se encontró la base de datos en la carpeta de datos de GoMed.",
+                            "Advertencia",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
                     }
 
                     if (Directory.Exists(rutaFotos))
                     {
-                        string tempFotos = Path.Combine(carpetaTemp, "FotosConsultas");
-                        Directory.CreateDirectory(tempFotos);
-                        foreach (string file in Directory.GetFiles(rutaFotos))
-                        {
-                            File.Copy(file, Path.Combine(tempFotos, Path.GetFileName(file)));
-                        }
+                        RutasApp.CopiarDirectorioRecursivo(
+                            rutaFotos,
+                            Path.Combine(carpetaTemp, "FotosConsultas"),
+                            sobrescribir: true);
                     }
 
                     if (Directory.Exists(rutaFirmas))
                     {
-                        string tempFirmas = Path.Combine(carpetaTemp, "Firmas");
-                        Directory.CreateDirectory(tempFirmas);
-                        foreach (string file in Directory.GetFiles(rutaFirmas))
-                        {
-                            File.Copy(file, Path.Combine(tempFirmas, Path.GetFileName(file)));
-                        }
+                        RutasApp.CopiarDirectorioRecursivo(
+                            rutaFirmas,
+                            Path.Combine(carpetaTemp, "Firmas"),
+                            sobrescribir: true);
                     }
 
-                    if (File.Exists(saveFileDialog.FileName)) File.Delete(saveFileDialog.FileName);
+                    if (File.Exists(saveFileDialog.FileName))
+                        File.Delete(saveFileDialog.FileName);
+
                     ZipFile.CreateFromDirectory(carpetaTemp, saveFileDialog.FileName);
 
-                    Directory.Delete(carpetaTemp, true);
-
-                    MessageBox.Show("Copia de seguridad creada exitosamente.\n\nGuarda este archivo .zip en un lugar seguro (Google Drive o un Pendrive).", "Respaldo Exitoso", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Copia de seguridad creada exitosamente.\n\nGuarda este archivo .zip en un lugar seguro (Google Drive o un Pendrive).",
+                        "Respaldo Exitoso",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error al crear la copia de seguridad: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        $"Error al crear la copia de seguridad: {ex.Message}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
+                finally
+                {
+                    if (Directory.Exists(carpetaTemp))
+                    {
+                        try { Directory.Delete(carpetaTemp, true); } catch { }
+                    }
                 }
             }
         }
@@ -412,7 +453,9 @@ namespace GoMed
         {
             var advertencia = MessageBox.Show(
                 "¡ATENCIÓN!\n\nRestaurar una copia de seguridad reemplazará TODOS los datos actuales (pacientes, consultas, fotos y recetas).\n\n¿Estás completamente seguro de que deseas continuar?",
-                "Confirmar Restauración", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                "Confirmar Restauración",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
 
             if (advertencia != MessageBoxResult.Yes) return;
 
@@ -424,61 +467,61 @@ namespace GoMed
 
             if (openFileDialog.ShowDialog() == true)
             {
+                string carpetaTemp = Path.Combine(Path.GetTempPath(), $"GoMedRestoreTemp_{Guid.NewGuid():N}");
+
                 try
                 {
-                    string archivoZip = openFileDialog.FileName;
-                    string rutaBase = AppDomain.CurrentDomain.BaseDirectory;
-
-                    string rutaDb = Path.Combine(rutaBase, "gomed.db");
-                    string rutaFotos = Path.Combine(rutaBase, "FotosConsultas");
-                    string rutaFirmas = Path.Combine(rutaBase, "Firmas");
-
-                    string carpetaTemp = Path.Combine(Path.GetTempPath(), "GoMedRestoreTemp");
-                    if (Directory.Exists(carpetaTemp)) Directory.Delete(carpetaTemp, true);
                     Directory.CreateDirectory(carpetaTemp);
+                    ZipFile.ExtractToDirectory(openFileDialog.FileName, carpetaTemp);
 
-                    ZipFile.ExtractToDirectory(archivoZip, carpetaTemp);
+                    // Compatibilidad con respaldos nuevos (GoMed.db) y anteriores (gomed.db)
+                    string dbExtraida = Path.Combine(carpetaTemp, "GoMed.db");
+                    if (!File.Exists(dbExtraida))
+                        dbExtraida = Path.Combine(carpetaTemp, "gomed.db");
 
-                    Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+                    if (!File.Exists(dbExtraida))
+                    {
+                        MessageBox.Show(
+                            "El archivo ZIP seleccionado no parece ser un respaldo válido de GoMed.",
+                            "Error de Archivo",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                        return;
+                    }
+
+                    string rutaDb = RutasApp.RutaBaseDatos;
+                    string rutaFotos = RutasApp.CarpetaFotos;
+                    string rutaFirmas = RutasApp.CarpetaFirmas;
+
+                    SqliteConnection.ClearAllPools();
                     GC.Collect();
                     GC.WaitForPendingFinalizers();
 
-                    string dbExtraida = Path.Combine(carpetaTemp, "gomed.db");
-                    if (File.Exists(dbExtraida))
-                    {
-                        File.Copy(dbExtraida, rutaDb, true);
-                    }
-                    else
-                    {
-                        MessageBox.Show("El archivo ZIP seleccionado no parece ser un respaldo válido de GoMed.", "Error de Archivo", MessageBoxButton.OK, MessageBoxImage.Error);
-                        return;
-                    }
+                    // Limpia posibles archivos auxiliares de SQLite para evitar corrupción al restaurar
+                    if (File.Exists(rutaDb + "-wal")) File.Delete(rutaDb + "-wal");
+                    if (File.Exists(rutaDb + "-shm")) File.Delete(rutaDb + "-shm");
+
+                    File.Copy(dbExtraida, rutaDb, overwrite: true);
 
                     string fotosExtraidas = Path.Combine(carpetaTemp, "FotosConsultas");
                     if (Directory.Exists(fotosExtraidas))
                     {
                         if (Directory.Exists(rutaFotos)) Directory.Delete(rutaFotos, true);
-                        Directory.CreateDirectory(rutaFotos);
-                        foreach (string file in Directory.GetFiles(fotosExtraidas))
-                        {
-                            File.Copy(file, Path.Combine(rutaFotos, Path.GetFileName(file)), true);
-                        }
+                        RutasApp.CopiarDirectorioRecursivo(fotosExtraidas, rutaFotos, sobrescribir: true);
                     }
 
                     string firmasExtraidas = Path.Combine(carpetaTemp, "Firmas");
                     if (Directory.Exists(firmasExtraidas))
                     {
                         if (Directory.Exists(rutaFirmas)) Directory.Delete(rutaFirmas, true);
-                        Directory.CreateDirectory(rutaFirmas);
-                        foreach (string file in Directory.GetFiles(firmasExtraidas))
-                        {
-                            File.Copy(file, Path.Combine(rutaFirmas, Path.GetFileName(file)), true);
-                        }
+                        RutasApp.CopiarDirectorioRecursivo(firmasExtraidas, rutaFirmas, sobrescribir: true);
                     }
 
-                    Directory.Delete(carpetaTemp, true);
-
-                    MessageBox.Show("¡Los datos han sido restaurados con éxito!\n\nLa aplicación se reiniciará automáticamente para cargar la nueva información.", "Restauración Exitosa", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "¡Los datos han sido restaurados con éxito!\n\nLa aplicación se reiniciará automáticamente para cargar la nueva información.",
+                        "Restauración Exitosa",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
                     var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
                     if (!string.IsNullOrEmpty(exePath))
@@ -489,7 +532,18 @@ namespace GoMed
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Ocurrió un error al restaurar la copia de seguridad:\n\n{ex.Message}\n\nNota: Si el error dice 'El archivo está siendo utilizado', cierra la app manualmente y extrae el ZIP sobre la carpeta de instalación.", "Error Crítico", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        $"Ocurrió un error al restaurar la copia de seguridad:\n\n{ex.Message}\n\nNota: Si el error indica que el archivo está en uso, cerrá la app manualmente y copiá el contenido del ZIP en:\n{RutasApp.CarpetaDatos}",
+                        "Error Crítico",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
+                finally
+                {
+                    if (Directory.Exists(carpetaTemp))
+                    {
+                        try { Directory.Delete(carpetaTemp, true); } catch { }
+                    }
                 }
             }
         }

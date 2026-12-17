@@ -1,0 +1,270 @@
+﻿<UserControl x:Class="GoMed.ConfiguracionWindow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource AppBackgroundBrush}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,24">
+        <StackPanel MaxWidth="860" HorizontalAlignment="Stretch">
+
+            <!-- ENCABEZADO -->
+            <DockPanel Margin="0,0,0,22">
+                <Button Content="← Volver al inicio"
+                        Click="BtnVolverInicio_Click"
+                        Style="{StaticResource CancelButtonStyle}"
+                        DockPanel.Dock="Right"
+                        VerticalAlignment="Center"
+                        Padding="14,7"/>
+                <StackPanel>
+                    <TextBlock Text="Configuración"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"/>
+                    <TextBlock Text="Administrá los datos de tu perfil, tu firma para recetas y la ubicación donde se guardan tus archivos."
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- TARJETA 1: DATOS DEL MÉDICO Y CONSULTORIO -->
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderCardBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="22"
+                    Margin="0,0,0,18">
+                <StackPanel>
+                    <TextBlock Text="Datos del profesional y del consultorio"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"/>
+                    <TextBlock Text="Esta información se utiliza en tu perfil y en el encabezado y pie de página de tus recetas PDF."
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,3,0,18"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Fila 0: Nombre / Apellido -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Nombre *" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtNombre" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Apellido *" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtApellido" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <!-- Fila 1: Especialidad / Matrícula -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Especialidad" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="cmbEspecialidad"
+                             IsEditable="True"
+                             VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Matrícula profesional" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtMatricula" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <!-- Fila 2: Nombre Consultorio / CUIT -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Nombre del consultorio" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtNombreConsultorio" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="CUIT" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtCuit" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <!-- Fila 3: Dirección / Teléfono -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Dirección del consultorio" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtDireccion" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Teléfono del consultorio" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtTelefono" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+
+                        <!-- Fila 4: Email -->
+                        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
+                            <TextBlock Text="Email de contacto del consultorio" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtEmailConsultorio" Height="36" Padding="10,7"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     Foreground="{DynamicResource TextDarkBrush}"
+                                     CaretBrush="{DynamicResource TextDarkBrush}"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Button Content="Guardar datos"
+                            Click="BtnGuardarDatos_Click"
+                            Style="{StaticResource AccentButtonStyle}"
+                            HorizontalAlignment="Right"
+                            Padding="20,9"/>
+                </StackPanel>
+            </Border>
+
+            <!-- TARJETA 2: FIRMA DIGITAL -->
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderCardBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="22"
+                    Margin="0,0,0,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Vista previa (fondo blanco para que la firma se vea como en la receta) -->
+                    <Border Grid.Column="0"
+                            Height="110"
+                            Background="#FFFFFF"
+                            BorderBrush="{DynamicResource BorderLightBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10">
+                        <Grid>
+                            <Image x:Name="imgFirmaPreview" Stretch="Uniform"/>
+                            <TextBlock x:Name="txtSinFirma"
+                                       Text="Sin firma cargada"
+                                       Foreground="#94A3B8"
+                                       FontSize="12.5"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="Firma digital para recetas"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextDarkBrush}"/>
+                        <TextBlock Text="Subí una imagen en formato PNG (preferentemente con fondo transparente) o JPG. Se copiará automáticamente a tu carpeta segura de firmas."
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,4,0,14"/>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Subir / Cambiar firma"
+                                    Click="BtnSubirFirma_Click"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Padding="16,8"
+                                    Margin="0,0,10,0"/>
+                            <Button x:Name="btnQuitarFirma"
+                                    Content="Quitar firma"
+                                    Click="BtnQuitarFirma_Click"
+                                    Style="{StaticResource CancelButtonStyle}"
+                                    Padding="14,8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- TARJETA 3: UBICACIÓN DE DATOS -->
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderCardBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="22">
+                <StackPanel>
+                    <TextBlock Text="Almacenamiento de datos"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextDarkBrush}"/>
+                    <TextBlock Text="Carpeta donde GoMed guarda la base de datos (GoMed.db), las fotografías de consultas y las firmas. Está separada del programa para que tus datos no se pierdan al actualizar."
+                               FontSize="12.5"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,4,0,14"/>
+
+                    <TextBlock Text="Carpeta actual"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextDarkBrush}"
+                               Margin="0,0,0,5"/>
+                    <TextBox x:Name="txtCarpetaDatos"
+                             IsReadOnly="True"
+                             Height="36"
+                             Padding="10,7"
+                             Margin="0,0,0,12"
+                             Background="{DynamicResource InputBackgroundBrush}"
+                             Foreground="{DynamicResource TextSecondaryBrush}"
+                             BorderBrush="{DynamicResource BorderLightBrush}"/>
+
+                    <Border Background="{DynamicResource WarningBgBrush}"
+                            CornerRadius="8"
+                            Padding="12,9"
+                            Margin="0,0,0,16">
+                        <TextBlock Text="Recomendación: elegí una carpeta local (como Documentos o disco D:). Evitá carpetas sincronizadas en tiempo real con OneDrive o Google Drive para prevenir bloqueos en la base de datos; para copias en la nube usá el botón de Respaldo."
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource WarningTextBrush}"/>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Abrir carpeta en Windows"
+                                Click="BtnAbrirCarpeta_Click"
+                                Style="{StaticResource CancelButtonStyle}"
+                                Padding="14,8"
+                                Margin="0,0,10,0"/>
+                        <Button Content="Cambiar carpeta de datos..."
+                                Click="BtnCambiarCarpeta_Click"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Padding="16,8"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
